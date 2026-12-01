@@ -34,7 +34,7 @@ async function start() {
       auth,
       version,
       logger: pino({ level: 'silent' }),
-      browser: Browsers ? Browsers.macOS('RoshanRozgar') : ['RoshanRozgar', 'Chrome', '1.0'],
+      browser: Browsers ? Browsers.macOS('Serviqo') : ['Serviqo', 'Chrome', '1.0'],
       markOnlineOnConnect: false,
     });
     state.sock = sock;
@@ -95,7 +95,7 @@ async function sendOtp(phone, code) {
   }
   const target = check?.[0]?.jid || jid;
   await state.sock.sendMessage(target, {
-    text: `Your RoshanRozgar verification code is *${code}*. It expires in 10 minutes. Do not share it with anyone.`,
+    text: `Your Serviqo verification code is *${code}*. It expires in 10 minutes. Do not share it with anyone.`,
   });
 }
 

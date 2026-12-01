@@ -95,8 +95,8 @@ const dict = {
   '{n} out of 5': '5 میں سے {n}',
   '{n} stars': '{n} ستارے',
   '{n} new': '{n} نئے',
-  'Roshan Rozgar': 'روشن روزگار',
-  'Roshan Rozgar home': 'روشن روزگار ہوم',
+  'Serviqo': 'سرویکو',
+  'Serviqo home': 'سرویکو ہوم',
 
   // Cities and areas
   Islamabad: 'اسلام آباد',
@@ -161,6 +161,16 @@ const dict = {
   'You cannot accept your own offer': 'آپ اپنی ہی آفر قبول نہیں کر سکتے',
   'Please try again': 'دوبارہ کوشش کریں',
   'Try again': 'دوبارہ کوشش کریں',
+  'Just exploring? Try the demo': 'صرف دیکھ رہے ہیں؟ ڈیمو آزمائیں',
+  'Sign in instantly with a sample account. No phone number needed.': 'نمونہ اکاؤنٹ سے فوراً داخل ہوں۔ فون نمبر کی ضرورت نہیں۔',
+  'Try as {role}': '{role} کے طور پر آزمائیں',
+  'Find and book a worker': 'کاریگر ڈھونڈیں اور بک کریں',
+  'Get jobs and bookings': 'کام اور بکنگ حاصل کریں',
+  'Signing in…': 'داخل ہو رہے ہیں…',
+  'Exploring Serviqo? Try it instantly:': 'سرویکو دیکھ رہے ہیں؟ فوراً آزمائیں:',
+  'as a customer': 'گاہک کے طور پر',
+  'as a worker': 'کاریگر کے طور پر',
+  'Dismiss': 'بند کریں',
 };
 
 export default dict;

@@ -45,7 +45,7 @@ export const DICT = {
   'cta.urdu': { rm: 'آپ ہنرمند ہیں؟ بول کر پروفائل بنائیں', ur: 'بول کر پروفائل بنائیں', en: 'Build your profile by speaking' },
   'cta.sub': { rm: 'Bina form, bina CV — 2 minute mein awaz se profile banayein.', ur: 'بغیر فارم، بغیر سی وی — دو منٹ میں آواز سے پروفائل بنائیں۔', en: 'No form, no CV. Build a profile by voice in 2 minutes.' },
   'cta.btn': { rm: 'Bol kar join karein', ur: 'بول کر شامل ہوں', en: 'Join by speaking' },
-  'footer.note': { rm: '© 2026 Roshan Rozgar · Demo build — seeded data, payments mocked', ur: '© 2026 روشن روزگار · ڈیمو — فرضی ڈیٹا، ادائیگیاں نقلی', en: '© 2026 Roshan Rozgar · Demo build. Seeded data, payments mocked' },
+  'footer.note': { rm: '© 2026 Serviqo · Demo build — seeded data, payments mocked', ur: '© 2026 سرویکو · ڈیمو — فرضی ڈیٹا، ادائیگیاں نقلی', en: '© 2026 Serviqo · Demo build. Seeded data, payments mocked' },
 
   'status.available': { rm: 'Abhi available', ur: 'ابھی دستیاب', en: 'Available now' },
   'status.busy': { rm: 'Masroof · Busy', ur: 'مصروف', en: 'Busy' },

@@ -5,6 +5,7 @@ import { Briefcase, Home, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth, useLang } from './Providers';
 import { AudioButton, Button, Notice, cx } from './ui';
+import { DemoLoginButtons } from './DemoLogin';
 
 // Four boxes for the OTP. Big targets, numeric keypad on phones, paste supported.
 function OtpBoxes({ value, onChange, disabled }) {
@@ -108,7 +109,7 @@ export default function PhoneOtp({ role: fixedRole, onDone }) {
     return (
       <div>
         <h2 className="t-heading-lg">{tr('Who are you?')}</h2>
-        <p className="mt-1 text-neutral-600">{tr('Choose how you will use RoshanRozgar.')}</p>
+        <p className="mt-1 text-neutral-600">{tr('Choose how you will use Serviqo.')}</p>
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[
             { id: 'worker', Icon: Briefcase, t: "I'm a worker", s: 'I want to find work' },
@@ -195,7 +196,7 @@ export default function PhoneOtp({ role: fixedRole, onDone }) {
       </div>
       {error && <Notice tone="error" className="mt-3">{error}</Notice>}
       <Button type="submit" onClick={undefined} loading={busy} disabled={digits.length < 10} full className="mt-5">{tr('Send code')}</Button>
-      <p className="t-body-sm mt-3 text-center text-neutral-500">{tr('Demo accounts: 0300 1000010 (worker Arif), 0300 2000001 (customer Sana). Code 1234.')}</p>
+      <DemoLoginButtons />
     </form>
   );
 }

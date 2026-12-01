@@ -100,7 +100,7 @@ function Profile() {
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 text-lg text-neutral-600">
                   <Star className="h-5 w-5 fill-star text-star" aria-hidden />
-                  <b className="text-text">{w.rating.toFixed(1)}</b> ({tr('{n} reviews', { n: w.reviewCount })}) · {tr('{n} jobs on Roshan Rozgar', { n: w.jobsDone })}
+                  <b className="text-text">{w.rating.toFixed(1)}</b> ({tr('{n} reviews', { n: w.reviewCount })}) · {tr('{n} jobs on Serviqo', { n: w.jobsDone })}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {w.badges.map((b) => <TrustBadge key={b}>{b}</TrustBadge>)}

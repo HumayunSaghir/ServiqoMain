@@ -8,17 +8,52 @@ const whatsapp = require('../services/whatsapp');
 
 // Demo fallback (code shown in the UI) is only used when WhatsApp delivery is unavailable and OTP_DEMO_FALLBACK != false.
 const demoFallback = () => String(process.env.OTP_DEMO_FALLBACK || 'true').toLowerCase() !== 'false';
+// One-click "Try the demo" sign-in as a seeded customer or worker. On unless DEMO_LOGIN=false.
+const demoLoginEnabled = () => String(process.env.DEMO_LOGIN || 'true').toLowerCase() !== 'false';
+const DEMO_PHONES = () => ({
+  customer: normalizePhone(process.env.DEMO_CUSTOMER_PHONE || '03002000001'),
+  worker: normalizePhone(process.env.DEMO_WORKER_PHONE || '03001000010'),
+});
+const adminPhones = () => String(process.env.ADMIN_PHONES || '').split(',').map((p) => normalizePhone(p.trim())).filter(Boolean);
 
+function startSession(res, user) {
+  const token = signToken(user);
+  res.cookie('rr_token', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 7 * 24 * 3600 * 1000,
+  });
+  return token;
+}
+
+// Who may sign in with the on-screen demo code instead of a real WhatsApp code:
+// - seeded demo accounts (their numbers are fake)
+// - new numbers, which then become demo accounts, and accounts that were created that way
+// Real accounts (created with a WhatsApp code) and admins never accept the demo code,
+// so nobody can take over someone else's number while WhatsApp is disconnected.
 async function requestOtp(req, res) {
   const phone = normalizePhone(req.body.phone);
   if (!phone) return res.status(400).json({ error: 'Invalid phone number. Example: 0300 1234567' });
 
-  // Seeded demo accounts have fake numbers, so they always use the demo code.
-  const seededUser = await User.findOne({ phone, seeded: true }).select('_id');
-  const viaWhatsApp = !seededUser && whatsapp.enabled() && whatsapp.isReady();
-  if (!seededUser && whatsapp.enabled() && !viaWhatsApp && !demoFallback()) {
-    return res.status(503).json({ error: 'Code delivery is temporarily unavailable. Please try again shortly.' });
+  const existing = await User.findOne({ phone }).select('role seeded demoAccount');
+  const isAdmin = existing?.role === 'admin' || adminPhones().includes(phone);
+  const whatsappUp = whatsapp.enabled() && whatsapp.isReady();
+
+  let viaWhatsApp;
+  if (isAdmin) {
+    if (!whatsappUp) return res.status(503).json({ error: 'Admin sign-in needs a WhatsApp code, and WhatsApp delivery is unavailable right now.' });
+    viaWhatsApp = true;
+  } else if (existing?.seeded) {
+    viaWhatsApp = false;
+  } else {
+    viaWhatsApp = whatsappUp;
+    const demoAllowed = !existing || existing.demoAccount;
+    if (!viaWhatsApp && (!demoAllowed || (whatsapp.enabled() && !demoFallback()))) {
+      return res.status(503).json({ error: 'Code delivery is temporarily unavailable. Please try again shortly.' });
+    }
   }
+
   const code = viaWhatsApp ? String(Math.floor(1000 + Math.random() * 9000)) : process.env.DEMO_OTP || '1234';
   await OtpCode.deleteMany({ phone });
 
@@ -31,9 +66,8 @@ async function requestOtp(req, res) {
       return res.status(502).json({ error: 'Could not send the code on WhatsApp. Please try again.' });
     }
   }
-  await OtpCode.create({ phone, code, expiresAt: new Date(Date.now() + 10 * 60000) });
+  await OtpCode.create({ phone, code, demo: !viaWhatsApp, expiresAt: new Date(Date.now() + 10 * 60000) });
 
-  const existing = await User.findOne({ phone }).select('role name');
   return res.json({
     ok: true,
     phone,
@@ -62,25 +96,34 @@ async function verifyOtp(req, res) {
   let user = await User.findOne({ phone });
   let isNew = false;
   if (!user) {
-    const adminPhones = String(process.env.ADMIN_PHONES || '').split(',').map((p) => normalizePhone(p.trim())).filter(Boolean);
-    if (adminPhones.includes(phone)) {
+    if (adminPhones().includes(phone)) {
+      if (rec.demo) return res.status(403).json({ error: 'Admin accounts need a WhatsApp code.' });
       user = await User.create({ phone, role: 'admin', name: (name || 'Admin').trim(), profileComplete: true });
       isNew = true;
     } else if (!['customer', 'worker'].includes(role)) return res.status(400).json({ error: 'Choose a role: customer or worker' });
     else {
-      user = await User.create({ phone, role, name: (name || '').trim() });
+      user = await User.create({ phone, role, name: (name || '').trim(), demoAccount: Boolean(rec.demo) });
       isNew = true;
     }
+  } else if (rec.demo && (user.role === 'admin' || !(user.seeded || user.demoAccount))) {
+    // Defence in depth: requestOtp never issues a demo code for these accounts
+    return res.status(403).json({ error: 'This account needs a WhatsApp code.' });
   }
 
-  const token = signToken(user);
-  res.cookie('rr_token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 7 * 24 * 3600 * 1000,
-  });
+  const token = startSession(res, user);
   return res.json({ token, isNew, user: serializeSelf(user) });
+}
+
+// POST /api/auth/demo { role: 'customer' | 'worker' } — sign in as a seeded demo account
+async function demoLogin(req, res) {
+  if (!demoLoginEnabled()) return res.status(404).json({ error: 'Demo sign-in is turned off' });
+  const { role } = req.body || {};
+  const phone = DEMO_PHONES()[role];
+  if (!phone) return res.status(400).json({ error: 'Choose a role: customer or worker' });
+  const user = await User.findOne({ phone, role, seeded: true });
+  if (!user) return res.status(503).json({ error: 'The demo accounts are not set up yet. Run npm run seed on the server.' });
+  const token = startSession(res, user);
+  return res.json({ token, isNew: false, user: serializeSelf(user) });
 }
 
 async function me(req, res) {
@@ -124,4 +167,4 @@ async function removeAvatar(req, res) {
   return res.json({ user: serializeSelf(user) });
 }
 
-module.exports = { requestOtp, verifyOtp, me, logout, updateMe, setAvatar, removeAvatar };
+module.exports = { requestOtp, verifyOtp, demoLogin, me, logout, updateMe, setAvatar, removeAvatar };

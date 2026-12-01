@@ -32,7 +32,7 @@ const dict = {
 
   // Login / OTP
   'Who are you?': 'آپ کون ہیں؟',
-  'Choose how you will use RoshanRozgar.': 'منتخب کریں کہ آپ روشن روزگار کیسے استعمال کریں گے۔',
+  'Choose how you will use Serviqo.': 'منتخب کریں کہ آپ سرویکو کیسے استعمال کریں گے۔',
   "I'm a worker": 'میں کاریگر ہوں',
   'I want to find work': 'مجھے کام چاہیے',
   'I need a worker': 'مجھے کاریگر چاہیے',
@@ -78,7 +78,7 @@ const dict = {
   Breadcrumb: 'راستہ',
   '{n} yrs experience': '{n} سال کا تجربہ',
   '{n} reviews': '{n} ریویوز',
-  '{n} jobs on Roshan Rozgar': 'روشن روزگار پر {n} کام',
+  '{n} jobs on Serviqo': 'سرویکو پر {n} کام',
   'AI summary': 'اے آئی خلاصہ',
   'AI summary of reviews': 'ریویوز کا اے آئی خلاصہ',
   'Based on {n} verified reviews': '{n} تصدیق شدہ ریویوز کی بنیاد پر',

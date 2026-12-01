@@ -6,3 +6,13 @@ node_modules/
 auth_info_baileys/
 uploads/
 backend/cj.txt
+
+# Hackathon brief, design kit and planning notes (kept locally, not published)
+FIGMA_PLAN*.md
+*.zip
+*.pdf
+Roshan Rozgar Growth Logo.png
+brand-guide.html
+design_files/
+tokens.css
+tokens.json

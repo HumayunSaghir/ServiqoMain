@@ -34,7 +34,7 @@ async function persist(file, kind) {
   if (cloudinaryReady()) {
     try {
       const result = await uploadToCloudinary(file.buffer, {
-        folder: `roshanrozgar/${kind === 'voice' ? 'voice' : kind === 'document' ? 'documents' : 'images'}`,
+        folder: `serviqo/${kind === 'voice' ? 'voice' : kind === 'document' ? 'documents' : 'images'}`,
         // Cloudinary stores audio under the "video" resource type.
         resource_type: kind === 'voice' ? 'video' : 'image',
       });

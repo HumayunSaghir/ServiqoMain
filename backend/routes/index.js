@@ -16,6 +16,7 @@ const router = express.Router();
 // ---- auth (phone + OTP, no passwords) ----
 router.post('/auth/request-otp', rateLimit({ max: 10 }), auth.requestOtp);
 router.post('/auth/verify-otp', rateLimit({ max: 20 }), auth.verifyOtp);
+router.post('/auth/demo', rateLimit({ max: 30 }), auth.demoLogin);
 router.post('/auth/logout', auth.logout);
 router.get('/auth/me', checkAuth, auth.me);
 router.put('/auth/me', checkAuth, auth.updateMe);

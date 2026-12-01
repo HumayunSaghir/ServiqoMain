@@ -1,96 +1,157 @@
-# RoshanRozgar
+# Serviqo
 
-A mobile-first, voice-first marketplace connecting trade workers (electricians, plumbers, AC technicians, carpenters, painters, mechanics…) with nearby customers in Islamabad / Rawalpindi. Built for the Roshan Rozgar hackathon problem statement.
+**Find a trusted electrician, plumber or AC technician nearby, by speaking instead of typing.**
 
-The five outcomes and where they live:
+Serviqo is a voice-first marketplace that connects households in Islamabad and Rawalpindi with skilled trade workers who are nearby and free right now. Most of these workers find jobs by word of mouth and struggle with typed forms and CVs, so everything on the worker side can be done by voice, in Urdu.
 
-| Outcome | Implementation |
+**Live demo:** _being redeployed_ · **Try it without signing up:** use the **Try as Customer** or **Try as Worker** buttons on the sign-in page.
+
+![Serviqo home page](docs/screenshots/landing.png)
+
+## Features
+
+**For customers**
+- Describe the problem by voice, photo or text, and get a list of nearby workers with distance, travel time and live availability
+- Chat with a worker using text or voice notes, then agree a price with offers and counter-offers
+- Book a time slot, follow the job from "requested" to "done", and leave a star, tag or voice review
+- Post a job and let nearby workers bid; the top 3 AI-recommended workers can be invited directly
+
+**For workers**
+- Create a complete profile by speaking for about 20 seconds in Urdu; AI fills in the trade, skills, experience, area and rate
+- See new requests, today's schedule and earnings on a simple dashboard, and toggle availability
+- Find and bid on jobs posted nearby
+- Every screen can be read aloud, for workers who don't read comfortably
+
+**Trust and safety**
+- Phone sign-in with a WhatsApp code, no passwords
+- Workers upload their CNIC and a selfie; an admin approves them before they can be booked, and approved workers get an "ID verified" badge
+- Ratings, badges and an AI summary of reviews on every worker profile
+- Double bookings are impossible: each worker's time slot is locked atomically when a booking is confirmed
+
+**Everywhere**
+- Full English and Urdu interface (right-to-left), switchable at any time
+- Mobile-first design that also works on desktop
+- In-app notifications for bids, new jobs and booking updates
+
+## Screenshots
+
+| Find workers nearby | Worker profile and reviews |
 |---|---|
-| Onboarding without typing forms | `/join`: worker speaks for ~20 s in Urdu; AI extracts trade, skills, experience, area, rate; worker confirms/edits chips. |
-| Discovery (nearby + available at that time) | `/workers`: MongoDB `2dsphere` `$geoNear`, distance + ETA, "Available now / Busy" computed from working hours, manual toggle and live slot locks. Customer describes the problem by voice, text or photo on the landing page. |
-| Communication & price agreement | `/messages`: chat with voice notes (auto-transcribed, Urdu/Roman Urdu), quick replies, offer cards, counter-offers, both-sides "agree" step. Text-to-speech reads messages aloud. |
-| Booking consistency | `SlotLock` collection with unique `workerId:YYYY-MM-DDTHH` keys: atomic double-booking prevention, 409 `SLOT_TAKEN` with alternative times; worker flips to Busy on confirmation and is released on completion. |
-| Trust after the job | `/bookings/[id]`: stars, tags, voice review, AI review tags; ratings update incrementally; badges and an AI review summary on worker profiles. |
+| ![Find workers](docs/screenshots/find-workers.png) | ![Worker profile](docs/screenshots/worker-profile.png) |
 
-### Extra: job posting and bidding
-Beyond the five required outcomes, customers can post a job (`/jobs/new`, by voice, photo or text) and nearby workers of that trade bid with a price (`/worker/find-jobs`). The customer compares bids, accepts one (`/jobs/[id]`), and the winning bid becomes an agreed booking that continues through the normal chat, confirm, complete and review flow. Bids, new jobs and booking events also create in-app notifications (bell in the header).
+| Chat with voice notes and price offers | Worker dashboard |
+|---|---|
+| ![Messages](docs/screenshots/messages.png) | ![Worker dashboard](docs/screenshots/worker-dashboard.png) |
 
-## Stack (unchanged from Serviqo)
-- Frontend: Next.js 16 (App Router, JavaScript), Tailwind CSS 4 (design tokens from `tokens.css` mapped in `globals.css`), lucide-react, Figtree + Noto Nastaliq Urdu.
-- Backend: Express 5, Mongoose / MongoDB, JWT (httpOnly cookie + Bearer), multer.
+| Fully translated into Urdu | One-click demo sign-in |
+|---|---|
+| ![Urdu interface](docs/screenshots/urdu.png) | ![Demo sign-in](docs/screenshots/login-demo.png) |
 
-## Setup
-Prerequisites: Node 20+ and a MongoDB database (local or Atlas).
+**On a phone**
+
+![Mobile views](docs/screenshots/mobile.png)
+
+## How It Works
+
+| Problem | Solution |
+|---|---|
+| Workers can't fill in sign-up forms | The worker speaks; Gemini transcribes the Urdu audio and extracts a structured profile, which the worker confirms by tapping chips |
+| Customers need someone nearby *and* free | MongoDB `2dsphere` geo queries rank workers by distance; availability combines working hours, a manual toggle and booked time slots |
+| Negotiating by typing is hard | Voice notes are transcribed automatically; prices are agreed with offer cards that both sides accept |
+| The same worker could be booked twice | A `SlotLock` collection with a unique `worker + hour` key makes confirmation atomic; a clash returns the nearest free times instead |
+| Customers don't know who to trust | Reviews feed ratings, badges and an AI review summary; workers are ID-checked by an admin before they appear in search |
+| Matching a job to the right worker | Gemini embeddings compare the job with worker profiles, blended with distance, rating, availability and price |
+
+Without a Gemini key the app still works end to end: the browser's speech recognition and rule-based parsers take over, and every AI result is labelled with its source.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 16 (App Router), React, Tailwind CSS 4, lucide-react |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB (Atlas) with Mongoose, geospatial indexes |
+| Auth | Phone + WhatsApp one-time code (Baileys), JWT in an httpOnly cookie |
+| AI | Google Gemini (speech-to-text, structured extraction, image understanding, embeddings, summaries), browser Web Speech API |
+| Media | Cloudinary for photos, voice notes and ID documents |
+| Hosting | AWS EC2 behind CloudFront (HTTPS), Nginx, auto-deploy on push |
+
+### AI services used
+1. **Google Gemini API** (optional, `GEMINI_API_KEY`): Urdu audio transcription, structured extraction of worker profiles and job requests, photo understanding, review tags and summaries, and embeddings for worker recommendations.
+2. **Browser Web Speech API** (`SpeechRecognition`, ur-PK): live transcription fallback when no Gemini key is set.
+3. **Browser `speechSynthesis`**: reads Urdu and Roman Urdu text aloud.
+4. **Rule-based fallback parsers** (`backend/services/ai.js`): keyword extraction for trades, areas, prices, times and review tags.
+
+## Getting Started
+
+**Prerequisites:** Node.js 20+ and a MongoDB database (local or Atlas).
 
 ```bash
-# backend
+# API (http://localhost:5000)
 cd backend
-cp .env.example .env      # fill in MONGODB_URI, JWT_SECRET, Cloudinary and WhatsApp settings
+cp .env.example .env      # set MONGODB_URI and JWT_SECRET at minimum
 npm install
-npm run seed              # loads demo workers, customers, reviews, bookings
-npm run dev               # http://localhost:5000  (prints a WhatsApp QR on first run)
+npm run seed              # demo workers, customers, reviews and bookings
+npm run dev
 
-# frontend (new terminal)
+# Web app (http://localhost:3000), in a second terminal
 cd frontend
 npm install
-# .env.local: NEXT_PUBLIC_API_BASE=http://localhost:5000/api
-npm run dev               # http://localhost:3000
+echo "NEXT_PUBLIC_API_BASE=http://localhost:5000/api" > .env.local
+npm run dev
 ```
 
-### Environment (backend/.env)
-`PORT`, `MONGODB_URI` (database name `roshanrozgar`), `MONGODB_DNS_SERVERS` (optional resolvers for Atlas SRV lookups), `JWT_SECRET`, `FRONTEND_ORIGIN`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `WHATSAPP_OTP_ENABLED`, `WHATSAPP_AUTH_DIR`, `OTP_DEMO_FALLBACK`, `DEMO_OTP`, optional `GEMINI_API_KEY` / `GEMINI_MODEL`.
+Then open http://localhost:3000 and use **Try as Customer** or **Try as Worker** on the sign-in page.
 
-### WhatsApp OTP
-Codes are sent over WhatsApp with Baileys (WhatsApp Web protocol). On the first start the backend prints a QR code in the terminal: scan it with the sender account (WhatsApp > Linked devices). The session is saved in `WHATSAPP_AUTH_DIR` and reused afterwards. Once connected, a random 4-digit code is sent to the number the user enters and is never returned by the API. If WhatsApp is not connected and `OTP_DEMO_FALLBACK=true`, the API falls back to the demo code `1234` shown in the UI; set it to `false` in production. `GET /api/health` reports the WhatsApp connection state.
+### Environment variables (`backend/.env`)
 
-### Uploads
-All uploaded images and voice notes go to Cloudinary (folder `roshanrozgar/`) and only the returned https URLs are stored in MongoDB. Local disk is used only if the Cloudinary keys are missing.
+| Variable | Description |
+|---|---|
+| `MONGODB_URI` | MongoDB connection string |
+| `JWT_SECRET` | Key used to sign session tokens |
+| `FRONTEND_ORIGIN` | URL of the web app, for CORS |
+| `CLOUDINARY_*` | Cloudinary credentials for uploads (local disk is used if missing) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional; enables the AI features |
+| `WHATSAPP_OTP_ENABLED`, `WHATSAPP_AUTH_DIR` | Send sign-in codes over WhatsApp |
+| `OTP_DEMO_FALLBACK`, `DEMO_OTP` | Use an on-screen demo code while WhatsApp is not connected |
+| `DEMO_LOGIN`, `DEMO_CUSTOMER_PHONE`, `DEMO_WORKER_PHONE` | One-click demo sign-in (on by default; set `DEMO_LOGIN=false` to turn it off) |
+| `ADMIN_PHONES` | Comma-separated numbers that become admins on first sign-in |
 
-### Language
-The header toggle switches the whole interface between English and Urdu (RTL). Only one language is shown at a time.
+### Sign-in and demo mode
+- Codes are sent over WhatsApp. On first start the API prints a QR code; scan it from the sending phone (WhatsApp → Linked devices).
+- While WhatsApp is not connected, the demo code `1234` is shown on screen. It works only for the seeded demo accounts and for new sign-ups made in demo mode. **Real accounts and admins always need a real WhatsApp code**, so no one can sign into someone else's number with the demo code.
+- Admins are set with `ADMIN_PHONES` and review worker IDs at `/admin/dashboard`.
 
-### Re-seeding
-`npm run seed` only replaces seeded demo data; real sign-ups, bookings and jobs are kept.
+## Project Structure
 
-### Demo accounts (demo fallback code is `1234`)
-- Worker: Ustad Rafiq Ahmed `0300 1000001`, Muhammad Arif `0300 1000010`
-- Customer: Sana Khan `0300 2000001`
-- Any new number can sign up; choose Customer or Worker.
+```
+backend/
+├── app.js            Express app, CORS, health check
+├── routes/           API routes (auth, workers, bookings, jobs, reviews, AI, admin)
+├── controllers/      Request handlers
+├── models/           Users, bookings, slot locks, messages, jobs, bids, reviews, notifications
+├── services/         Gemini AI, geo search, slot locking, trust scores, WhatsApp, Cloudinary
+└── scripts/seed.js   Demo data
+frontend/
+├── src/app/          Pages: home, workers, bookings, messages, jobs, join, worker area, admin
+├── src/components/   Shared UI, voice recorder, map, chat, demo sign-in
+└── src/lib/          API client and English/Urdu translations
+deploy/               EC2 auto-deploy scripts
+```
 
-## Worker verification and admin
-- After finishing their profile, a worker uploads a CNIC photo and a selfie holding it (`/worker/verification`). Status becomes `pending` and the worker is notified that the documents are under approval.
-- An admin (`/admin/dashboard`) approves or rejects each application. A rejection **requires a comment**, which the worker sees; the worker can then resubmit.
-- Only **approved** workers appear in search, can be booked and can bid on jobs. Approved workers get an "ID verified" badge.
-- Demo admin: `0300 0000000` (demo code 1234). For a real admin set `ADMIN_PHONES=03xxxxxxxxx` in `backend/.env` (that number becomes an admin on first login via WhatsApp OTP). Remove the demo admin before a real launch.
-- Documents are stored on Cloudinary and only exposed to admins and the owner; the check is manual (no automated ID verification).
+## Seeded and Mocked
+- **Seeded:** 19 workers and 7 customers across Islamabad and Rawalpindi, with reviews, ratings, past bookings and booked time slots. Workers' voice intros are read by text-to-speech.
+- **Mocked:** payments (cash on completion only), area coordinates (approximate area centres), the map (a stylised canvas, not map tiles) and travel time (about 5 minutes per km).
+- **Manual by design:** ID checks are reviewed by an admin, not verified against government databases.
 
-## AI worker recommendation
-On a customer's job page the **top 3 workers** are shown. Candidates are verified workers of the job's trade nearby. Gemini embeddings (`gemini-embedding-001`, task types `RETRIEVAL_QUERY` for the job and `RETRIEVAL_DOCUMENT` for worker profiles; vectors are cached on the worker and refreshed when the profile changes) give a semantic score, blended with distance, rating, availability at the job time and price fit. Without a Gemini key it falls back to keyword overlap. Customers can invite a recommended worker to bid.
+## Limitations and Next Steps
+- Chat and booking status refresh every 8 seconds; WebSockets would make them instant.
+- WhatsApp codes use an unofficial WhatsApp Web client; a production launch would use the WhatsApp Business API or SMS.
+- A real map and road-based travel times would replace the stylised map.
+- Some server-generated messages are English only.
+- There is no automated test suite yet.
 
-## AI services used
-1. **Google Gemini API** (optional, `GEMINI_API_KEY`): audio transcription of Urdu speech, structured extraction of worker profiles and job requests, photo understanding for job descriptions, review tag extraction and review summaries.
-2. **Browser Web Speech API** (`SpeechRecognition`, ur-PK): live transcript fallback when no Gemini key is set.
-3. **Browser `speechSynthesis`**: reads Urdu / Roman Urdu text aloud for low-literacy users.
-4. **Rule-based fallback parsers** (`backend/services/ai.js`): keyword extraction for trades, areas, prices, times and review tags. Every AI result carries `source: "gemini" | "rules"` and the UI labels it.
+## Background
+Serviqo started at the **CUI Tech Fest AI Web Forge hackathon** (COMSATS University Islamabad), built for the "Roshan Rozgar" problem statement: a hyper-local marketplace for skilled trade workers. The logo mark and colour palette come from the hackathon brand kit. Claude Code (Anthropic) assisted with the architecture, backend services, frontend pages and documentation; all code was reviewed and tested by the team.
 
-Without a Gemini key the app still works end to end using (2)–(4); extraction quality is lower and image understanding is unavailable.
-
-## AI coding assistant disclosure
-This project was rewritten from the earlier Serviqo codebase with Claude Code (Anthropic) assisting on architecture, backend services, frontend pages and this README. All output was reviewed and run by the team.
-
-## Seeded and mocked
-- **Seeded:** 19 workers and several customers across Islamabad/Rawalpindi, with ratings, review counts, reviews, jobs-done counts, a few historical bookings and slot locks (one worker is deliberately busy right now). Their voice intros are text played via browser TTS, not real recordings.
-- **Mocked:** the demo OTP fallback (used only when WhatsApp is not connected); payments (cash on completion only, no gateway); area coordinates are simulated centroids; the map is a stylised canvas, not real map tiles; ETA is ~5 min/km straight-line.
-- **Out of scope (per problem statement):** real payments, automated ID/CNIC verification (admins review documents manually), native apps.
-- **Seeded workers** are pre-approved; the seeded demo admin account is for demonstration only.
-
-## Known limitations
-- UI was built from the exported design PDFs (Figma MCP could not be authorised in the build session); match is by visual comparison, not measured against Figma nodes.
-- Voice recording needs HTTPS or localhost and a browser with `MediaRecorder`; Urdu speech recognition fallback works best in Chrome.
-- Polling (8 s) is used for chat/status instead of websockets.
-- WhatsApp delivery uses an unofficial WhatsApp Web client (Baileys): it needs a linked sender account and is not suitable for high volume.
-- Server-generated chat lines and API error messages are English only; the interface itself is fully translated.
-- No automated test suite; verified with an API smoke script and manual walkthroughs.
-
-## Credits
-Logo, brand guide and tokens: Roshan Rozgar. Icons: lucide-react. Fonts: Figtree, Noto Nastaliq Urdu (Google Fonts).
+Icons: lucide-react. Fonts: Figtree and Noto Nastaliq Urdu (Google Fonts).

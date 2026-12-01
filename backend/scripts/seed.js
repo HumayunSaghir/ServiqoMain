@@ -142,7 +142,7 @@ async function run() {
   }
 
   // Demo admin account (login with the demo code). Remove or change this number before a real launch.
-  await User.create({ name: 'RoshanRozgar Admin', phone: '03000000000', role: 'admin', area: 'Blue Area', city: 'Islamabad', profileComplete: true, seeded: true });
+  // No demo admin: admins sign in with a real WhatsApp code (ADMIN_PHONES in .env)
 
   const workers = [];
   for (const w of WORKERS) {

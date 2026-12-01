@@ -9,7 +9,7 @@ export default function Footer() {
   const cols = [
     { title: 'Customers', links: [['Find a worker', '/workers'], ['Booking', '/bookings'], ['Help', '/#how']] },
     { title: 'Workers', links: [['Join by voice', '/join'], ['Jobs', '/worker/jobs'], ['Safety', '/#how']] },
-    { title: 'Roshan Rozgar', links: [['About', '/#how'], ['Contact', '/#how'], ['Privacy', '/#how']] },
+    { title: 'Serviqo', links: [['About', '/#how'], ['Contact', '/#how'], ['Privacy', '/#how']] },
   ];
   return (
     <footer className="mt-auto bg-green-800 text-green-100">

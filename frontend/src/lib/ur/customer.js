@@ -120,6 +120,7 @@ const dict = {
   'No bookings yet. Find a worker and start a conversation.': 'ابھی کوئی بکنگ نہیں۔ کاریگر تلاش کریں اور بات شروع کریں۔',
   'No jobs yet. Stay available and requests will appear here.': 'ابھی کوئی کام نہیں۔ دستیاب رہیں، درخواستیں یہاں نظر آئیں گی۔',
   'Request sent': 'درخواست بھیج دی گئی',
+  'To be agreed in chat': 'چیٹ میں طے ہوگی',
   'Price agreed': 'قیمت طے ہو گئی',
   'Confirmed': 'تصدیق شدہ',
   'On the way': 'راستے میں',

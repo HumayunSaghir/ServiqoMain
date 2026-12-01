@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 /* =====================================================================================
-   RoshanRozgar design tokens.
+   Serviqo design tokens.
    Structure follows the supplied token file (primitives -> semantic roles, 8px spacing scale,
-   pill buttons, soft shadows). The green scale is rebuilt from the Roshan Rozgar logo:
+   pill buttons, soft shadows). The green scale is rebuilt from the brand logo:
    Forest #0E4B35 (green-800), Leaf #6AB733 (green-500), Spark #78CC4A (green-400).
    Leaf and Spark fail contrast as text on white: icons, fills and large accents only.
    ===================================================================================== */

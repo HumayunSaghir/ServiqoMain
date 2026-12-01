@@ -1,7 +1,7 @@
 {
-  "name": "roshanrozgar-backend",
+  "name": "serviqo-backend",
   "version": "1.0.0",
-  "description": "RoshanRozgar API: voice-first hyper-local marketplace for skilled trade workers",
+  "description": "Serviqo API: voice-first hyper-local marketplace for skilled trade workers",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",

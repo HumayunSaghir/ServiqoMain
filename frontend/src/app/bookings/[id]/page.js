@@ -58,7 +58,7 @@ export default function BookingPage() {
   const rows = [
     [tr('Worker'), b.worker.name],
     [tr('Time'), tr(b.whenText)],
-    [tr('Price'), fmtRs(b.price)],
+    [tr('Price'), b.price ? fmtRs(b.price) : tr('To be agreed in chat')],
     [tr('Address'), b.address.text],
     [tr('Payment'), tr('Cash on completion (mock)')],
   ];
@@ -115,7 +115,7 @@ export default function BookingPage() {
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-green-500 text-white"><CheckCircle2 className="h-8 w-8" aria-hidden /></span>
               <div>
                 <h1 id="bk-h" className="t-heading-xl text-[1.75rem] sm:text-[2.5rem]">
-                  {tr(b.status === 'completed' ? 'Job completed!' : b.status === 'cancelled' ? 'Booking cancelled' : b.status === 'declined' ? 'Worker declined the request' : 'Booking confirmed!')}
+                  {tr(b.status === 'completed' ? 'Job completed!' : b.status === 'cancelled' ? 'Booking cancelled' : b.status === 'declined' ? 'Worker declined the request' : b.status === 'requested' ? 'Request sent' : 'Booking confirmed!')}
                 </h1>
                 <p className="text-lg text-neutral-600">{tr('Reference')} #{b.ref}</p>
               </div>

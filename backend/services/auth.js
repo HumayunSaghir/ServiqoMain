@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const SECRET = () => process.env.JWT_SECRET || 'roshanrozgar-dev-secret';
+const SECRET = () => process.env.JWT_SECRET || 'serviqo-dev-secret';
 
 function signToken(user) {
   return jwt.sign({ _id: String(user._id), role: user.role }, SECRET(), { expiresIn: '7d' });

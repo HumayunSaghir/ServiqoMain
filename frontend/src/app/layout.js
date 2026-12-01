@@ -6,7 +6,7 @@ const figtree = Figtree({ variable: '--font-figtree', subsets: ['latin'], weight
 const nastaliq = Noto_Nastaliq_Urdu({ variable: '--font-nastaliq', subsets: ['arabic'], weight: ['400', '700'], display: 'swap' });
 
 export const metadata = {
-  title: 'RoshanRozgar - Every skill, work nearby',
+  title: 'Serviqo - Every skill, work nearby',
   description:
     'Voice-first marketplace that connects households with nearby, available skilled trade workers in Islamabad and Rawalpindi. No forms, no CV: speak in Urdu.',
   icons: { icon: '/brand/logo-mark.png' },

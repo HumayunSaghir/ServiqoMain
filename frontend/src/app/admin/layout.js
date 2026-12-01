@@ -1,6 +1,6 @@
 import Header from '@/components/Header';
 
-export const metadata = { title: 'Admin · RoshanRozgar' };
+export const metadata = { title: 'Admin · Serviqo' };
 
 export default function AdminLayout({ children }) {
   return (

@@ -54,6 +54,8 @@ const userSchema = new Schema(
     reviewTagCounts: { type: Map, of: Number, default: {} },
     aiReviewSummary: { type: String, default: '' },
     seeded: { type: Boolean, default: false },
+    // Created with the on-screen demo code (no proven phone ownership); such accounts may keep using it
+    demoAccount: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
