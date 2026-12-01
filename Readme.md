@@ -4,6 +4,8 @@
 
 Serviqo is a voice-first marketplace that connects households in Islamabad and Rawalpindi with skilled trade workers who are nearby and free right now. Most of these workers find jobs by word of mouth and struggle with typed forms and CVs, so everything on the worker side can be done by voice, in Urdu.
 
+**Live demo: [d3vlsztfg3t6f.cloudfront.net](https://d3vlsztfg3t6f.cloudfront.net)** · No sign-up needed: choose **Try as Customer** or **Try as Worker** on the log-in page.
+
 ## Two-minute booking walkthrough
 
 1. Open **Log in** in two browser windows with separate sessions, such as a regular and a private window.
