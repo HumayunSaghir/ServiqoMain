@@ -24,8 +24,8 @@ echo "$(date -Is) deploying ${NEW:0:7} (was ${OLD:0:7})"
 git reset -q --hard "origin/$BRANCH"
 
 if [ "$OLD" = "none" ] || [ "$FORCE" = "--force" ] || ! git cat-file -e "$OLD" 2>/dev/null; then
-  CHANGED=$'backend/
-frontend/'
+  CHANGED=$(printf 'backend/
+frontend/')   # full deploy: rebuild both
 else
   CHANGED=$(git diff --name-only "$OLD" "$NEW")
 fi
