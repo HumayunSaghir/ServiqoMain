@@ -60,7 +60,7 @@ To roll back the API, push a revert commit to `main`.
 Requirements: Ubuntu with Node.js 20.19+ or 22, npm, PM2 (`sudo npm i -g pm2`), Nginx and MongoDB.
 
 ```bash
-git clone https://github.com/HumayunSaghir/RoshanRozgar.git ~/Serviqo
+git clone https://github.com/HumayunSaghir/ServiqoMain.git ~/Serviqo
 cd ~/Serviqo
 cp backend/.env.example backend/.env     # then fill in the production values above
 bash deploy/setup.sh                      # PM2, Nginx site, auto-deploy timer, first build
