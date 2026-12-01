@@ -7,7 +7,7 @@ const { findArea, whenToDate, withinWorkingHours, TRADES, toPkt, AREAS } = requi
 const { busyWorkerIds, workerFreeAt } = require('../services/slots');
 const { computeBadges } = require('../services/trust');
 const { persist } = require('../middlewares/upload');
-const { serializeWorker, serializeBooking, serializeSelf, initials } = require('./serialize');
+const { serializeWorker, serializeBooking, serializeSelf, initials } = require('../views/serializers');
 
 function resolveCenter(query) {
   const lat = parseFloat(query.lat);

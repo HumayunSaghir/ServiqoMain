@@ -4,7 +4,6 @@ const cors = require('cors');
 const path = require('path');
 require('dotenv').config();
 
-const connectDatabase = require('./connection');
 const routes = require('./routes');
 
 const app = express();
@@ -40,18 +39,5 @@ app.use((err, req, res, next) => {
   const status = err.status || (err.name === 'CastError' ? 400 : 500);
   res.status(status).json({ error: status === 500 ? 'Something went wrong. Please try again.' : err.message });
 });
-
-if (require.main === module) {
-  const PORT = process.env.PORT || 5000;
-  connectDatabase(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/roshanrozgar')
-    .then(() => {
-      console.log('MongoDB connected');
-      app.listen(PORT, () => console.log(`Serviqo API running on port ${PORT}`));
-    })
-    .catch((err) => {
-      console.error('MongoDB connection failed:', err.message);
-      process.exit(1);
-    });
-}
 
 module.exports = app;

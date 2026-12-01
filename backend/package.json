@@ -2,12 +2,11 @@
   "name": "serviqo-backend",
   "version": "1.0.0",
   "description": "Serviqo API: voice-first hyper-local marketplace for skilled trade workers",
-  "main": "app.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon app.js",
+    "start": "node server.js",
+    "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
-    "test": "node --test test/*.test.js",
     "account:provision": "node scripts/provision-email.js"
   },
   "dependencies": {

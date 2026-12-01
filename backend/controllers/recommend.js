@@ -3,7 +3,7 @@ const Bid = require('../models/Bid');
 const User = require('../models/User');
 const { recommendWorkers } = require('../services/recommend');
 const { notify } = require('../services/notify');
-const { serializeWorker } = require('./serialize');
+const { serializeWorker } = require('../views/serializers');
 
 async function ownJob(req, res) {
   const job = await Job.findById(req.params.id);

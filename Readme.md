@@ -130,20 +130,31 @@ Then open http://localhost:3000 and use **Try as Customer** or **Try as Worker**
 
 ## Project Structure
 
+The API follows MVC: models hold the data, controllers handle requests, and views shape the JSON sent back.
+
 ```
 backend/
-├── app.js            Express app, CORS, health check
-├── routes/           API routes (auth, workers, bookings, jobs, reviews, AI, admin)
-├── controllers/      Request handlers
-├── models/           Users, bookings, slot locks, messages, jobs, bids, reviews, notifications
-├── services/         Gemini AI, geo search, slot locking, trust scores, email credentials, Cloudinary
-└── scripts/seed.js   Demo data
+├── server.js           Starts the API: connects to MongoDB, then listens
+├── app.js              Express setup: CORS, JSON, cookies, routes, error handling
+├── config/db.js        MongoDB connection
+├── models/             (M) Users, bookings, slot locks, messages, jobs, bids, reviews, notifications
+├── views/              (V) Serializers: the JSON each endpoint returns
+├── controllers/        (C) Request handlers for auth, workers, bookings, jobs, reviews, AI, admin
+├── routes/             One file per area, all mounted under /api
+├── middlewares/        Authentication, roles, rate limits, uploads
+├── services/           Business logic: Gemini AI, geo search, slot locking, trust scores, Cloudinary
+└── scripts/            seed.js (demo data), provision-email.js (accounts and admins)
 frontend/
-├── src/main.jsx      React Router and route guards
-├── src/app/          Pages: home, workers, bookings, messages, jobs, join, worker area, admin
-├── src/components/   Shared UI, voice recorder, map, chat, demo sign-in
-└── src/lib/          API client and English/Urdu translations
-deploy/               EC2 auto-deploy scripts
+├── index.html          Page shell
+└── src/
+    ├── main.jsx        Entry point
+    ├── App.jsx         Routes and sign-in guards
+    ├── pages/          One component per page (auth, workers, bookings, jobs, worker, admin)
+    ├── layouts/        Worker and admin page frames
+    ├── components/     Shared UI: header, chat, map, voice recorder, demo sign-in
+    ├── lib/            API client, English/Urdu translations, helpers
+    └── styles/         Global styles and design tokens
+deploy/                 Server setup, auto-deploy script, Nginx and systemd files
 ```
 
 ## Seeded and Mocked
@@ -155,19 +166,22 @@ deploy/               EC2 auto-deploy scripts
 - Chat and booking status refresh every 8 seconds; WebSockets would make them instant.
 - A real map and road-based travel times would replace the stylised map.
 - Some server-generated messages are English only.
-## Automated booking checks
+## Working on Serviqo
 
-With local MongoDB running on port 27017 and dependencies installed:
+**Everyday changes**
+1. Run the API and the web app locally (see Getting Started). Your local `backend/.env` points at your own development database.
+2. Make your change and check it at http://localhost:3000.
+3. Commit and push to the `main` branch on GitHub.
+4. The live site updates itself within a few minutes: the server checks `main` every minute, pulls new commits, rebuilds only what changed and restarts the API. If a build fails, the previous version keeps running.
 
-```sh
-npm test --prefix backend
-npm run build --prefix frontend
-cd frontend
-npx playwright install chromium
-npm run test:e2e
-```
+**Where things live in production**
+- Server: AWS EC2 (Ubuntu), shared with other small apps. The app is in `/home/ubuntu/Serviqo`.
+- API: PM2 process `serviqo-api` on port 5100. Website: built files in `/var/www/serviqo/current`.
+- Nginx on port 8082 serves the website and forwards `/api` and `/uploads` to the API.
+- CloudFront sits in front for HTTPS (the microphone only works over HTTPS).
+- Production settings are in `backend/.env` on the server (not in Git). The production database is MongoDB on the same server.
 
-Set `SERVIQO_TEST_MONGO_PORT` to test against a different local MongoDB port. The tests use separate temporary databases. The API check races two booking confirmations for the same slot and verifies exactly one wins. The Playwright check exercises both demo accounts through a saved review. GitHub Actions runs both checks, lint, and the production build on pushes and pull requests.
+See [deploy/README.md](deploy/README.md) for server commands, logs and how to set the server up again from scratch.
 
 ## Background
 Serviqo started at the **CUI Tech Fest AI Web Forge hackathon** (COMSATS University Islamabad), built for the "Roshan Rozgar" problem statement: a hyper-local marketplace for skilled trade workers. The logo mark and colour palette come from the hackathon brand kit. Claude Code (Anthropic) assisted with the architecture, backend services, frontend pages and documentation; all code was reviewed and tested by the team.

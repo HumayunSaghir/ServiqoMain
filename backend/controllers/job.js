@@ -7,7 +7,7 @@ const { nextBookingRef, nextJobRef } = require('../models/Counter');
 const { whenToDate, findArea, distanceKm, TRADES } = require('../services/geo');
 const { workerFreeAt } = require('../services/slots');
 const { notify, notifyMany } = require('../services/notify');
-const { initials, serializeWorker } = require('./serialize');
+const { initials, serializeWorker } = require('../views/serializers');
 
 const isHostedUrl = (u) => /^https:\/\/res\.cloudinary\.com\//.test(String(u)) || String(u).startsWith('/uploads/');
 const loc = (doc) => {

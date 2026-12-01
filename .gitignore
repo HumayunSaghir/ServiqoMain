@@ -1,11 +1,18 @@
+# Dependencies and build output
 node_modules/
+dist/
+
+# Local configuration and secrets
 .env
 .env.local
-.next/
-.DS_Store
-auth_info_baileys/
+
+# Local data (uploaded files, old WhatsApp session)
 uploads/
+auth_info_baileys/
 backend/cj.txt
+
+# OS files
+.DS_Store
 
 # Hackathon brief, design kit and planning notes (kept locally, not published)
 FIGMA_PLAN*.md

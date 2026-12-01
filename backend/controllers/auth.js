@@ -1,7 +1,7 @@
-﻿const User = require('../models/User');
+const User = require('../models/User');
 const { signToken } = require('../services/auth');
 const { normalizeEmail, validPassword, hashPassword, verifyPassword, demos } = require('../services/emailAuth');
-const { serializeSelf } = require('./serialize');
+const { serializeSelf } = require('../views/serializers');
 const { persist } = require('../middlewares/upload');
 const { applyContactPhone } = require('../services/contact');
 

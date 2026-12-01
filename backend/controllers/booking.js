@@ -7,7 +7,7 @@ const { acquireSlots, releaseSlots, workerFreeAt, busyWorkerIds } = require('../
 const { computeBadges } = require('../services/trust');
 const { transcribeVoice, parseAmount } = require('../services/ai');
 const { persist, asAI } = require('../middlewares/upload');
-const { serializeBooking, serializeMessage, serializeWorker } = require('./serialize');
+const { serializeBooking, serializeMessage, serializeWorker } = require('../views/serializers');
 const { notify } = require('../services/notify');
 
 const isHostedUrl = (u) => String(u).startsWith('https://res.cloudinary.com/') || String(u).startsWith('/uploads/');

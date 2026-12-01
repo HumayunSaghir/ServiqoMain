@@ -1,34 +1,78 @@
-# Deployment (AWS EC2 + CloudFront)
+# Deployment
 
-The app runs on one EC2 instance (Amazon Linux 2023): nginx on port 80 routes `/api` and `/uploads` to the
-Express API (port 5000) and everything else to the React app served by Node.js (port 3000). CloudFront sits in front for HTTPS
-(required for microphone access) and is the only thing allowed to reach port 80.
+Serviqo runs on an AWS EC2 server (Ubuntu 24.04, eu-north-1) next to other small apps.
 
-The web service should run `npm start` in `frontend/`. The React client defaults to same-origin `/api` and `/uploads`.
+```
+Browser ──HTTPS──> CloudFront ──HTTP :8082──> Nginx ──┬── /api, /uploads ──> Node API (PM2 "serviqo-api", :5100) ──> MongoDB (local)
+                                                       └── everything else ──> /var/www/serviqo/current (built React app)
+```
+
+- **CloudFront** gives the site HTTPS, which browsers require for the microphone.
+- The security group only lets CloudFront reach port 8082.
 
 ## Auto-deploy from GitHub
-`rr-deploy.timer` runs `deploy/poll-deploy.sh` every minute. When `origin/main` has a new commit the server:
 
-1. checks it out in `/opt/rr`,
-2. runs `deploy/post-deploy.sh`, which reinstalls dependencies and rebuilds only the part that changed
-   (backend: install + restart; frontend: install + `vite build` + restart).
+`serviqo-deploy.timer` runs [`update.sh`](update.sh) every minute. When the `main` branch on GitHub has a new commit, it:
 
-So pushing to `main` updates the live site within a few minutes (a frontend change takes about 3-5 minutes to build).
-The server holds no GitHub credentials (public repo) and GitHub holds no AWS credentials.
+1. pulls the commit into `/home/ubuntu/Serviqo`;
+2. if `backend/` changed: reinstalls packages and reloads the API with no downtime;
+3. if `frontend/` changed: builds the site into a new folder, then switches `current` to it in one step.
 
-Server files that are not in git: `backend/.env`, `frontend/.env.local`, `backend/uploads/`.
+A frontend change goes live in about 1–3 minutes. If a build fails, the previous version keeps running, and that commit is skipped until a newer one arrives. The server needs no GitHub credentials because the repository is public.
 
-Useful commands (via AWS Systems Manager Session Manager):
+## Useful commands (on the server)
+
+```bash
+cd ~/Serviqo
+journalctl -u serviqo-deploy -n 50 --no-pager   # recent deploys and any build errors
+pm2 logs serviqo-api --lines 100                 # API log
+pm2 status                                       # all apps on this server
+bash deploy/update.sh --force                    # redeploy the current commit now
+cat .deployed                                    # commit that is live
 ```
-journalctl -u rr-deploy -n 50      # deploy log
-journalctl -u rr-api -f            # API log
-systemctl status rr-api rr-web nginx
+
+**Roll back** to the previous website build:
+
+```bash
+cd /var/www/serviqo
+ls -t releases                                   # newest first
+ln -sfn /var/www/serviqo/releases/<older> current
 ```
 
-## Public booking demo
+To roll back the API, push a revert commit to `main`.
 
-Use a dedicated MongoDB database for the demo deployment, with `DEMO_LOGIN=true` and a deployment-specific `JWT_SECRET`. Run `npm run seed` from `backend/` against that database to create the synthetic accounts and booking fixtures. The demo is ready to share after the public health endpoint responds and both demo roles complete the booking walkthrough.
+**Production settings** are in `~/Serviqo/backend/.env`, which is not in Git. After changing it, run `pm2 reload serviqo-api --update-env`. Important values:
 
-## Existing deployment endpoints
-- Site: https://ddquhjrd71t1i.cloudfront.net
-- API health: https://ddquhjrd71t1i.cloudfront.net/api/health
+| Variable | Production value |
+|---|---|
+| `NODE_ENV` | `production` (secure cookies) |
+| `PORT` | `5100` |
+| `MONGODB_URI` | `mongodb://127.0.0.1:27017/serviqo` |
+| `FRONTEND_ORIGIN` | The CloudFront URL |
+| `JWT_SECRET` | A long random string, unique to production |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | AI features (`gemini-3.5-flash-lite`) |
+| `CLOUDINARY_*` | Uploads |
+
+**Demo data:** `cd ~/Serviqo/backend && npm run seed` resets the demo accounts, workers and reviews. Real accounts are kept.
+
+## Setting up a server from scratch
+
+Requirements: Ubuntu with Node.js 20.19+ or 22, npm, PM2 (`sudo npm i -g pm2`), Nginx and MongoDB.
+
+```bash
+git clone https://github.com/HumayunSaghir/RoshanRozgar.git ~/Serviqo
+cd ~/Serviqo
+cp backend/.env.example backend/.env     # then fill in the production values above
+bash deploy/setup.sh                      # PM2, Nginx site, auto-deploy timer, first build
+(cd backend && npm run seed)              # demo data
+```
+
+Then:
+1. In the EC2 security group, allow inbound TCP 8082 from the CloudFront prefix list (`com.amazonaws.global.cloudfront.origin-facing`).
+2. Create a CloudFront distribution:
+   - **Origin:** the instance's public DNS name, HTTP only, port 8082.
+   - **Viewer protocol:** redirect HTTP to HTTPS.
+   - **Allowed methods:** all.
+   - **Cache policy:** CachingDisabled.
+   - **Origin request policy:** AllViewerExceptHostHeader.
+3. Set `FRONTEND_ORIGIN` in `backend/.env` to the CloudFront URL.

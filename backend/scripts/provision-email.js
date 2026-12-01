@@ -1,6 +1,6 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const mongoose = require('mongoose');
-const connectDatabase = require('../connection');
+const connectDatabase = require('../config/db');
 const User = require('../models/User');
 const { demos, hashPassword, normalizeEmail, validPassword } = require('../services/emailAuth');
 

@@ -2,7 +2,7 @@ const User = require('../models/User');
 const { persist } = require('../middlewares/upload');
 const { notify, notifyMany } = require('../services/notify');
 const { computeBadges } = require('../services/trust');
-const { serializeSelf } = require('./serialize');
+const { serializeSelf } = require('../views/serializers');
 
 const initialsOf = (name) => String(name || 'W').trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 

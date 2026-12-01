@@ -2,7 +2,7 @@
 import hooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['dist/**', '.next/**'] },
+  { ignores: ['dist/**'] },
   {
     files: ['src/**/*.{js,jsx}'],
     languageOptions: {

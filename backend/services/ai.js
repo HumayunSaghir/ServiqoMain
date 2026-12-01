@@ -9,7 +9,7 @@ const { findArea, TRADES } = require('./geo');
 const hasGemini = () => Boolean(process.env.GEMINI_API_KEY);
 
 function aiStatus() {
-  return { gemini: hasGemini(), model: hasGemini() ? process.env.GEMINI_MODEL || 'gemini-2.0-flash' : null };
+  return { gemini: hasGemini(), model: hasGemini() ? process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' : null };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -18,7 +18,7 @@ function aiStatus() {
 async function callGemini(parts, schema) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
   const body = {
     contents: [{ role: 'user', parts }],

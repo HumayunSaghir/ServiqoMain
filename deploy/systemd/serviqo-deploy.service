@@ -1,0 +1,11 @@
+[Unit]
+Description=Deploy the latest Serviqo commit from GitHub
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Environment=HOME=/home/ubuntu
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_OPTIONS=--max-old-space-size=1024
+ExecStart=/bin/bash /home/ubuntu/Serviqo/deploy/update.sh
