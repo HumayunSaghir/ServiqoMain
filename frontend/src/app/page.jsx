@@ -1,14 +1,11 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { ChevronRight, MapPin, MessageCircle, Mic, Star } from 'lucide-react';
 import Shell from '@/components/Shell';
 import ProblemSearch from '@/components/ProblemSearch';
-import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/Skeleton';
 
-const MapView = dynamic(() => import('@/components/MapView'), { ssr: false, loading: () => <Skeleton className="h-[500px] w-full !rounded-3xl" /> });
+import MapView from '@/components/MapView';
 import { useLang, useLoc } from '@/components/Providers';
 import { Avatar, Button, TrustBadge } from '@/components/ui';
 import { api, qs } from '@/lib/api';
@@ -91,12 +88,12 @@ export default function Home() {
       <section className="container-rr pt-12 lg:pt-16" aria-labelledby="trades-h">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="trades-h" className="t-heading-xl">{t('trades.title')}</h2>
-          <Link href="/workers" className="inline-flex min-h-11 items-center gap-1 font-bold text-green-800 hover:underline">{t('trades.all')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link to="/workers" className="inline-flex min-h-11 items-center gap-1 font-bold text-green-800 hover:underline">{t('trades.all')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </div>
         <ul className="mt-6 grid grid-cols-4 gap-3 lg:grid-cols-8 lg:gap-4">
           {TRADES.map(({ id, label, short, Icon }) => (
             <li key={id}>
-              <Link href={`/workers${qs({ trade: id })}`} className="flex h-full min-h-[112px] flex-col items-center justify-center gap-1 rounded-3xl border border-neutral-200 bg-white px-2 py-4 text-center transition-colors hover:border-green-500 hover:bg-green-50 cursor-pointer lg:min-h-[180px] lg:gap-3">
+              <Link to={`/workers${qs({ trade: id })}`} className="flex h-full min-h-[112px] flex-col items-center justify-center gap-1 rounded-3xl border border-neutral-200 bg-white px-2 py-4 text-center transition-colors hover:border-green-500 hover:bg-green-50 cursor-pointer lg:min-h-[180px] lg:gap-3">
                 <Icon className="h-8 w-8 text-green-800 lg:h-11 lg:w-11" strokeWidth={1.6} aria-hidden />
                 <span className="text-[13px] font-bold leading-tight sm:text-base">
                   <span className="lg:hidden">{tr(short)}</span>

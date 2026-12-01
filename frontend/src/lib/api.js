@@ -1,6 +1,5 @@
 // Thin fetch wrapper around the Serviqo API.
-const ENV_BASE = process.env.NEXT_PUBLIC_API_BASE;
-export const API_BASE = typeof window !== 'undefined' && (!ENV_BASE || /localhost|127.0.0.1/.test(ENV_BASE)) ? `${window.location.protocol}//${window.location.hostname}:5000/api` : ENV_BASE || 'http://localhost:5000/api';
+export const API_BASE = import.meta.env.VITE_API_BASE || '/api';
 export const FILE_BASE = API_BASE.replace(/\/api\/?$/, '');
 
 export const assetUrl = (p) => (!p ? '' : p.startsWith('http') ? p : `${FILE_BASE}${p}`);

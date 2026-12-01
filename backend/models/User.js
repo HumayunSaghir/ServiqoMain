@@ -3,7 +3,9 @@ const { Schema, model } = require('mongoose');
 const userSchema = new Schema(
   {
     name: { type: String, trim: true, default: '' },
-    phone: { type: String, required: true, unique: true },
+    phone: { type: String },
+    email: { type: String, trim: true, lowercase: true },
+    passwordHash: { type: String, select: false },
     role: { type: String, enum: ['customer', 'worker', 'admin'], required: true },
     city: { type: String, default: 'Islamabad' },
     area: { type: String, default: '' },
@@ -28,7 +30,6 @@ const userSchema = new Schema(
       to: { type: String, default: '21:00' },
     },
     profileComplete: { type: Boolean, default: false },
-    phoneVerified: { type: Boolean, default: true },
 
     // ---- identity verification (manual review by an admin) ----
     verification: {
@@ -54,12 +55,11 @@ const userSchema = new Schema(
     reviewTagCounts: { type: Map, of: Number, default: {} },
     aiReviewSummary: { type: String, default: '' },
     seeded: { type: Boolean, default: false },
-    // Created with the on-screen demo code (no proven phone ownership); such accounts may keep using it
-    demoAccount: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
 
+userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } });
 userSchema.index({ location: '2dsphere' });
 userSchema.index({ role: 1, trade: 1 });
 userSchema.index({ role: 1, 'verification.status': 1 });

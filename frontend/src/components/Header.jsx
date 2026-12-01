@@ -1,7 +1,5 @@
-'use client';
-
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { Link } from 'react-router-dom';
+import { usePathname } from '@/lib/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Briefcase, ChevronDown, LogOut, Menu, MessageCircle, User, X, CalendarCheck } from 'lucide-react';
 import Logo from './Logo';
@@ -65,7 +63,7 @@ export default function Header() {
           {links.map((l) => (
             <Link
               key={l.href}
-              href={l.href}
+              to={l.href}
               aria-current={l.active ? 'page' : undefined}
               className={cx('relative flex items-center px-1 text-lg', l.active ? 'font-bold text-green-800' : 'text-text hover:text-green-800')}
             >
@@ -101,7 +99,7 @@ export default function Header() {
             </>
           ) : (
             <>
-              <Link href="/login" className="px-2 text-lg font-bold hover:text-green-800">{t('nav.login')}</Link>
+              <Link to="/login" className="px-2 text-lg font-bold hover:text-green-800">{t('nav.login')}</Link>
               <Button href="/login" size="lg">{t('nav.start')}</Button>
             </>
           )}
@@ -120,15 +118,15 @@ export default function Header() {
         <nav aria-label={tr('Mobile')} className="border-t border-neutral-200 bg-white lg:hidden">
           <div className="container-rr flex flex-col gap-1 py-3">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className={cx('flex h-14 items-center rounded-xl px-3 text-lg', l.active ? 'bg-green-50 font-bold text-green-800' : 'hover:bg-neutral-50')}>
+              <Link key={l.href} to={l.href} className={cx('flex h-14 items-center rounded-xl px-3 text-lg', l.active ? 'bg-green-50 font-bold text-green-800' : 'hover:bg-neutral-50')}>
                 {l.label}
               </Link>
             ))}
             {ready && user ? (
               <>
-                {!isAdmin && <Link href={user.role === 'worker' ? '/worker/dashboard' : '/bookings'} className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{user.role === 'worker' ? tr('Dashboard') : t('nav.bookings')}</Link>}
-                {user.role === 'customer' && <Link href="/jobs" className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{tr('My jobs')}</Link>}
-                {!isAdmin && <Link href={user.role === 'worker' ? '/worker/messages' : '/messages'} className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{t('nav.messages')}</Link>}
+                {!isAdmin && <Link to={user.role === 'worker' ? '/worker/dashboard' : '/bookings'} className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{user.role === 'worker' ? tr('Dashboard') : t('nav.bookings')}</Link>}
+                {user.role === 'customer' && <Link to="/jobs" className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{tr('My jobs')}</Link>}
+                {!isAdmin && <Link to={user.role === 'worker' ? '/worker/messages' : '/messages'} className="flex h-14 items-center rounded-xl px-3 text-lg hover:bg-neutral-50">{t('nav.messages')}</Link>}
                 <button type="button" onClick={logout} className="flex h-14 cursor-pointer items-center rounded-xl px-3 text-left text-lg font-bold text-red-600 hover:bg-red-50">{t('nav.logout')}</button>
               </>
             ) : (
@@ -146,7 +144,7 @@ export default function Header() {
 
 function MenuLink({ href, icon: Icon, children }) {
   return (
-    <Link href={href} role="menuitem" className="flex h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-neutral-50">
+    <Link to={href} role="menuitem" className="flex h-12 items-center gap-3 rounded-xl px-3 font-bold hover:bg-neutral-50">
       <Icon className="h-5 w-5 text-green-800" aria-hidden /> {children}
     </Link>
   );

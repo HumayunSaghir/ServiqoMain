@@ -1,3 +1,4 @@
+const { applyContactPhone } = require('../services/contact');
 const User = require('../models/User');
 const Review = require('../models/Review');
 const Booking = require('../models/Booking');
@@ -25,7 +26,7 @@ function statusFor(worker, free) {
 
 // GET /api/workers  - nearby workers, with availability at the requested time
 async function searchWorkers(req, res) {
-  const { trade, when = 'now', maxKm, minRating, maxPrice, verified, sort = 'distance' } = req.query;
+  const { trade, when = 'now', maxKm, minRating, maxPrice, sort = 'distance' } = req.query;
   const center = resolveCenter(req.query);
   const date = whenToDate(when);
 
@@ -33,7 +34,6 @@ async function searchWorkers(req, res) {
   if (trade && TRADES.includes(trade)) match.trade = trade;
   if (minRating) match.rating = { $gte: Number(minRating) };
   if (maxPrice) match.rate = { $lte: Number(maxPrice) };
-  if (verified === '1' || verified === 'true') match.phoneVerified = true;
 
   const maxM = (Number(maxKm) > 0 ? Number(maxKm) : 40) * 1000;
   const docs = await User.aggregate([
@@ -169,6 +169,7 @@ async function getWorkerDashboard(req, res) {
 async function updateWorkerProfile(req, res) {
   const worker = await User.findById(req.user._id);
   const b = req.body || {};
+  applyContactPhone(worker, b.phone);
   if (typeof b.name === 'string') worker.name = b.name.trim().slice(0, 60);
   if (TRADES.includes(b.trade)) worker.trade = b.trade;
   if (Array.isArray(b.skills)) worker.skills = b.skills.map((s) => String(s).slice(0, 40)).slice(0, 10);

@@ -1,17 +1,15 @@
-'use client';
-
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/navigation';
 import { Briefcase, Home, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth, useLang } from './Providers';
 import { Notice } from './ui';
 
 // Where each demo role lands after signing in
-const LANDING = { customer: '/workers', worker: '/worker/dashboard' };
+const LANDING = { customer: '/workers?trade=electrician&when=tomorrow', worker: '/worker/dashboard' };
 
-/** Signs in as the seeded demo customer or worker with one click (no phone number or code). */
-export function useDemoLogin() {
+/** Signs in as the seeded demo customer or worker with one click. */
+export function useDemoLogin(onDone) {
   const { loginDone } = useAuth();
   const router = useRouter();
   const [busy, setBusy] = useState(null);
@@ -22,8 +20,9 @@ export function useDemoLogin() {
     setBusy(role);
     try {
       const { user } = await api.post('/auth/demo', { role });
+      if (onDone) onDone(LANDING[role]);
+      else router.push(LANDING[role]);
       loginDone(user);
-      router.push(LANDING[role]);
     } catch (e) {
       setError(e.message);
       setBusy(null);
@@ -33,28 +32,30 @@ export function useDemoLogin() {
 }
 
 /** "Try the demo" block for the sign-in page. */
-export function DemoLoginButtons() {
+export function DemoLoginButtons({ onDone }) {
   const { tr } = useLang();
-  const { start, busy, error } = useDemoLogin();
+  const { start, busy, error } = useDemoLogin(onDone);
+  const { ready } = useAuth();
   const options = [
-    { role: 'customer', Icon: Home, title: 'Customer', hint: 'Find and book a worker' },
-    { role: 'worker', Icon: Briefcase, title: 'Worker', hint: 'Get jobs and bookings' },
+    { role: 'customer', Icon: Home, title: 'Customer', name: 'Sana Khan', hint: 'Find and book a worker' },
+    { role: 'worker', Icon: Briefcase, title: 'Worker', name: 'Muhammad Arif', hint: 'Get jobs and bookings' },
   ];
   return (
     <section className="mt-7 border-t border-neutral-200 pt-6" aria-labelledby="demo-title">
       <h3 id="demo-title" className="text-center font-bold">{tr('Just exploring? Try the demo')}</h3>
-      <p className="t-body-sm mt-1 text-center text-neutral-600">{tr('Sign in instantly with a sample account. No phone number needed.')}</p>
+      <p className="t-body-sm mt-1 text-center text-neutral-600">{tr('Sign in instantly with a demo account.')}</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
-        {options.map(({ role, Icon, title, hint }) => (
+        {options.map(({ role, Icon, title, name, hint }) => (
           <button
             key={role}
             type="button"
             onClick={() => start(role)}
-            disabled={Boolean(busy)}
+            disabled={!ready || Boolean(busy)}
             className="flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-neutral-300 bg-white p-4 text-center hover:border-green-500 hover:bg-green-50 disabled:cursor-wait disabled:opacity-60"
           >
             <Icon className="h-7 w-7 text-green-800" aria-hidden />
             <span className="font-bold">{busy === role ? tr('Signing in…') : tr('Try as {role}', { role: tr(title) })}</span>
+            <span className="font-semibold">{name}</span>
             <span className="t-body-sm text-neutral-600">{tr(hint)}</span>
           </button>
         ))}

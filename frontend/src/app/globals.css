@@ -78,8 +78,8 @@
   --color-status-offline: #8d8c8b;
 
   /* type */
-  --font-sans: var(--font-figtree), "Trebuchet MS", Helvetica, Arial, sans-serif;
-  --font-urdu: var(--font-nastaliq), "Noto Nastaliq Urdu", serif;
+  --font-sans: "Figtree", "Trebuchet MS", Helvetica, Arial, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", serif;
 
   /* radius: sm 4, md 8, lg 12, xl 16, xxl 20, xxxl 24, full */
   --radius-sm: 0.25rem;

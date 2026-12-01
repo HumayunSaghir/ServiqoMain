@@ -57,9 +57,14 @@ async function createBooking(req, res) {
   const whenLabel = ['now', 'tonight', 'tomorrow'].includes(b.whenLabel) ? b.whenLabel : 'now';
   const scheduledFor = whenToDate(whenLabel);
 
-  // Reuse an open request between the same two people instead of creating duplicates.
+  // Reuse a matching request. Tomorrow must refer to the same calendar slot.
   const open = await populate(
-    Booking.findOne({ customer: req.user._id, worker: worker._id, status: { $in: ['requested', 'agreed'] } })
+    Booking.findOne({
+      customer: req.user._id,
+      worker: worker._id,
+      status: { $in: ['requested', 'agreed'] },
+      ...(whenLabel === 'tomorrow' && { scheduledFor }),
+    })
   );
   if (open) return res.json({ booking: serializeBooking(open, req.user._id), reused: true });
 

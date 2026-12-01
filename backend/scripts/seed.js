@@ -9,7 +9,7 @@ const Booking = require('../models/Booking');
 const Message = require('../models/Message');
 const Review = require('../models/Review');
 const SlotLock = require('../models/SlotLock');
-const OtpCode = require('../models/OtpCode');
+const { demos } = require('../services/emailAuth');
 const { Counter } = require('../models/Counter');
 const { findArea } = require('../services/geo');
 const { acquireSlots } = require('../services/slots');
@@ -125,7 +125,6 @@ async function run() {
     Review.deleteMany({ $or: [{ booking: { $in: seededBookings } }, { worker: { $in: seededUsers } }] }),
     Bid.deleteMany({ $or: [{ job: { $in: seededJobs } }, { worker: { $in: seededUsers } }] }),
     Notification.deleteMany({ user: { $in: seededUsers } }),
-    OtpCode.deleteMany({}),
   ]);
   await Job.deleteMany({ _id: { $in: seededJobs } });
   await Booking.deleteMany({ seeded: true });
@@ -137,12 +136,11 @@ async function run() {
   for (const c of CUSTOMERS) {
     const a = findArea(c.area);
     customers.push(
-      await User.create({ name: c.n, phone: c.p, role: 'customer', area: a.name, city: a.city, location: { type: 'Point', coordinates: [a.lng, a.lat] }, seeded: true })
+      await User.create({ name: c.n, phone: c.p, email: c.p === demos.customer.phone ? demos.customer.email : undefined, role: 'customer', area: a.name, city: a.city, location: { type: 'Point', coordinates: [a.lng, a.lat] }, seeded: true })
     );
   }
 
   // Demo admin account (login with the demo code). Remove or change this number before a real launch.
-  // No demo admin: admins sign in with a real WhatsApp code (ADMIN_PHONES in .env)
 
   const workers = [];
   for (const w of WORKERS) {
@@ -150,6 +148,7 @@ async function run() {
     const doc = await User.create({
       name: w.n,
       phone: w.p,
+      email: w.p === demos.worker.phone ? demos.worker.email : undefined,
       role: 'worker',
       trade: w.t,
       skills: w.skills,
@@ -219,16 +218,8 @@ async function run() {
   });
   await acquireSlots(naveed._id, busyBooking._id, busyBooking.scheduledFor);
 
-  // Arif's dashboard: two new requests, one active job, and some finished work this week.
+  // Keep Sana's demo path and Arif's active schedule open for a fresh walkthrough.
   const arif = byPhone('03001000010');
-  const sana = customers[0];
-  const req1 = await makeBooking({
-    customer: sana, worker: arif, status: 'requested', whenLabel: 'now', when: new Date(), offered: 1200, area: 'G-9',
-    text: 'The kitchen socket burnt out. Can you come this evening?', urdu: 'کچن کا ساکٹ جل گیا ہے، آج شام آسکتے ہیں؟',
-    title: 'Burnt kitchen socket', summary: 'Burnt kitchen socket, 2 points, this evening at 5', range: [800, 1500],
-  });
-  await Message.create({ booking: req1._id, sender: sana._id, type: 'voice', transcriptUrdu: req1.problem.transcriptUrdu, transcriptRoman: req1.problem.text, transcriptSource: 'rules', duration: 9 });
-  await Message.create({ booking: req1._id, sender: sana._id, type: 'offer', offer: { amount: 1200, whenLabel: 'now', status: 'pending' } });
   const req2 = await makeBooking({
     customer: customers[1], worker: arif, status: 'requested', whenLabel: 'tonight', when: pktToday(18), offered: 700, area: 'F-10',
     text: 'I need a fan fitted', title: 'Fan fitting', summary: 'Fan fitting this evening at 6', range: [500, 900],
@@ -236,20 +227,12 @@ async function run() {
   await Message.create({ booking: req2._id, sender: customers[1]._id, type: 'text', text: 'I need a fan fitted' });
   await Message.create({ booking: req2._id, sender: customers[1]._id, type: 'offer', offer: { amount: 700, whenLabel: 'tonight', status: 'pending' } });
 
-  const active = await makeBooking({
-    customer: customers[5], worker: arif, status: 'on_the_way', whenLabel: 'tonight', when: pktToday(14), price: 1500, area: 'G-9',
-    text: 'UPS wiring', title: 'UPS wiring', summary: 'UPS wiring', range: [1200, 2000],
-  });
-  await acquireSlots(arif._id, active._id, active.scheduledFor);
   await makeBooking({ customer: customers[3], worker: arif, status: 'completed', when: pktToday(9), price: 1200, area: 'G-9', text: 'Switch board', title: 'Switch board', summary: 'Switch board', range: [800, 1500] });
   await makeBooking({ customer: customers[6], worker: arif, status: 'completed', when: pktToday(11, 30), price: 1500, area: 'I-8', text: 'Wiring', title: 'Wiring', summary: 'Wiring', range: [1200, 2000] });
   await makeBooking({ customer: customers[2], worker: arif, status: 'completed', when: pktToday(10, 0, -3), price: 1500, area: 'F-10', text: 'Fan wiring', title: 'Wiring', summary: 'Wiring', range: [1200, 2000] });
 
   console.log(`Seeded ${workers.length} workers and ${customers.length} customers.`);
-  console.log('Demo logins (OTP in demo mode is always 1234):');
-  console.log('  Worker   Muhammad Arif   0300 1000010   (dashboard with requests)');
-  console.log('  Worker   Ustad Rafiq     0300 1000001   (plumber, G-11)');
-  console.log('  Customer Sana Khan       0300 2000001');
+  console.log('One-click demos: Sana Khan (customer) and Muhammad Arif (worker).');
   await mongoose.disconnect();
 }
 

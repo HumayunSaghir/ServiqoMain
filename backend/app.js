@@ -26,7 +26,7 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, name: 'Serviqo API', whatsapp: require('./services/whatsapp').getStatus() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, name: 'Serviqo API' }));
 app.use('/api', routes);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
@@ -41,16 +41,17 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: status === 500 ? 'Something went wrong. Please try again.' : err.message });
 });
 
-const PORT = process.env.PORT || 5000;
-connectDatabase(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/roshanrozgar')
-  .then(() => {
-    console.log('MongoDB connected');
-    app.listen(PORT, () => console.log(`Serviqo API running on port ${PORT}`));
-    require('./services/whatsapp').start().catch((e) => console.error('WhatsApp:', e.message));
-  })
-  .catch((err) => {
-    console.error('MongoDB connection failed:', err.message);
-    process.exit(1);
-  });
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  connectDatabase(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/roshanrozgar')
+    .then(() => {
+      console.log('MongoDB connected');
+      app.listen(PORT, () => console.log(`Serviqo API running on port ${PORT}`));
+    })
+    .catch((err) => {
+      console.error('MongoDB connection failed:', err.message);
+      process.exit(1);
+    });
+}
 
 module.exports = app;

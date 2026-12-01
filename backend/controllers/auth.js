@@ -1,129 +1,80 @@
-const User = require('../models/User');
-const OtpCode = require('../models/OtpCode');
-const { signToken, normalizePhone } = require('../services/auth');
+﻿const User = require('../models/User');
+const { signToken } = require('../services/auth');
+const { normalizeEmail, validPassword, hashPassword, verifyPassword, demos } = require('../services/emailAuth');
 const { serializeSelf } = require('./serialize');
 const { persist } = require('../middlewares/upload');
-
-const whatsapp = require('../services/whatsapp');
-
-// Demo fallback (code shown in the UI) is only used when WhatsApp delivery is unavailable and OTP_DEMO_FALLBACK != false.
-const demoFallback = () => String(process.env.OTP_DEMO_FALLBACK || 'true').toLowerCase() !== 'false';
-// One-click "Try the demo" sign-in as a seeded customer or worker. On unless DEMO_LOGIN=false.
-const demoLoginEnabled = () => String(process.env.DEMO_LOGIN || 'true').toLowerCase() !== 'false';
-const DEMO_PHONES = () => ({
-  customer: normalizePhone(process.env.DEMO_CUSTOMER_PHONE || '03002000001'),
-  worker: normalizePhone(process.env.DEMO_WORKER_PHONE || '03001000010'),
-});
-const adminPhones = () => String(process.env.ADMIN_PHONES || '').split(',').map((p) => normalizePhone(p.trim())).filter(Boolean);
+const { applyContactPhone } = require('../services/contact');
 
 function startSession(res, user) {
-  const token = signToken(user);
-  res.cookie('rr_token', token, {
+  res.cookie('rr_token', signToken(user), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     maxAge: 7 * 24 * 3600 * 1000,
   });
-  return token;
+  return res.json({ user: serializeSelf(user) });
 }
 
-// Who may sign in with the on-screen demo code instead of a real WhatsApp code:
-// - seeded demo accounts (their numbers are fake)
-// - new numbers, which then become demo accounts, and accounts that were created that way
-// Real accounts (created with a WhatsApp code) and admins never accept the demo code,
-// so nobody can take over someone else's number while WhatsApp is disconnected.
-async function requestOtp(req, res) {
-  const phone = normalizePhone(req.body.phone);
-  if (!phone) return res.status(400).json({ error: 'Invalid phone number. Example: 0300 1234567' });
-
-  const existing = await User.findOne({ phone }).select('role seeded demoAccount');
-  const isAdmin = existing?.role === 'admin' || adminPhones().includes(phone);
-  const whatsappUp = whatsapp.enabled() && whatsapp.isReady();
-
-  let viaWhatsApp;
-  if (isAdmin) {
-    if (!whatsappUp) return res.status(503).json({ error: 'Admin sign-in needs a WhatsApp code, and WhatsApp delivery is unavailable right now.' });
-    viaWhatsApp = true;
-  } else if (existing?.seeded) {
-    viaWhatsApp = false;
-  } else {
-    viaWhatsApp = whatsappUp;
-    const demoAllowed = !existing || existing.demoAccount;
-    if (!viaWhatsApp && (!demoAllowed || (whatsapp.enabled() && !demoFallback()))) {
-      return res.status(503).json({ error: 'Code delivery is temporarily unavailable. Please try again shortly.' });
-    }
+async function signup(req, res) {
+  const { password, role, name } = req.body || {};
+  const email = normalizeEmail(req.body?.email);
+  if (!email || !validPassword(password)) {
+    return res.status(400).json({ error: 'Enter a valid email and a password of 8 to 128 characters.' });
+  }
+  if (!['customer', 'worker'].includes(role)) {
+    return res.status(400).json({ error: 'Choose a role: customer or worker.' });
+  }
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'Enter your name.' });
+  }
+  if (Object.values(demos).some((account) => account.email === email)) {
+    return res.status(409).json({ error: 'This email is reserved for a demo account.' });
   }
 
-  const code = viaWhatsApp ? String(Math.floor(1000 + Math.random() * 9000)) : process.env.DEMO_OTP || '1234';
-  await OtpCode.deleteMany({ phone });
-
-  if (viaWhatsApp) {
-    try {
-      await whatsapp.sendOtp(phone, code);
-    } catch (err) {
-      if (err.code === 'NOT_ON_WHATSAPP') return res.status(400).json({ error: 'This number is not registered on WhatsApp.' });
-      console.error('WhatsApp OTP failed:', err.message);
-      return res.status(502).json({ error: 'Could not send the code on WhatsApp. Please try again.' });
+  try {
+    const user = await User.create({ email, passwordHash: await hashPassword(password), role, name: name.trim().slice(0, 60) });
+    return startSession(res.status(201), user);
+  } catch (err) {
+    if (err.code === 11000 && err.keyPattern?.email) {
+      return res.status(409).json({ error: 'An account already uses this email.' });
     }
+    throw err;
   }
-  await OtpCode.create({ phone, code, demo: !viaWhatsApp, expiresAt: new Date(Date.now() + 10 * 60000) });
-
-  return res.json({
-    ok: true,
-    phone,
-    delivery: viaWhatsApp ? 'whatsapp' : 'demo',
-    mocked: !viaWhatsApp,
-    demoOtp: viaWhatsApp ? undefined : code,
-    existingRole: existing?.role || null,
-  });
 }
 
-async function verifyOtp(req, res) {
-  const phone = normalizePhone(req.body.phone);
-  const { otp, role, name } = req.body;
-  if (!phone || !otp) return res.status(400).json({ error: 'Phone and code are required' });
-
-  const rec = await OtpCode.findOne({ phone });
-  if (!rec) return res.status(400).json({ error: 'The code has expired. Please request a new one.' });
-  if (rec.attempts >= 5) return res.status(429).json({ error: 'Too many wrong attempts. Please request a new code.' });
-  if (rec.code !== String(otp)) {
-    rec.attempts += 1;
-    await rec.save();
-    return res.status(400).json({ error: 'That code is incorrect' });
+async function login(req, res) {
+  const email = normalizeEmail(req.body?.email);
+  const password = req.body?.password;
+  if (!email || !validPassword(password)) {
+    return res.status(401).json({ error: 'Incorrect email or password.' });
   }
-  await OtpCode.deleteMany({ phone });
-
-  let user = await User.findOne({ phone });
-  let isNew = false;
-  if (!user) {
-    if (adminPhones().includes(phone)) {
-      if (rec.demo) return res.status(403).json({ error: 'Admin accounts need a WhatsApp code.' });
-      user = await User.create({ phone, role: 'admin', name: (name || 'Admin').trim(), profileComplete: true });
-      isNew = true;
-    } else if (!['customer', 'worker'].includes(role)) return res.status(400).json({ error: 'Choose a role: customer or worker' });
-    else {
-      user = await User.create({ phone, role, name: (name || '').trim(), demoAccount: Boolean(rec.demo) });
-      isNew = true;
-    }
-  } else if (rec.demo && (user.role === 'admin' || !(user.seeded || user.demoAccount))) {
-    // Defence in depth: requestOtp never issues a demo code for these accounts
-    return res.status(403).json({ error: 'This account needs a WhatsApp code.' });
+  const user = await User.findOne({ email }).select('+passwordHash');
+  if (!(await verifyPassword(password, user?.passwordHash))) {
+    return res.status(401).json({ error: 'Incorrect email or password.' });
   }
-
-  const token = startSession(res, user);
-  return res.json({ token, isNew, user: serializeSelf(user) });
+  return startSession(res, user);
 }
 
-// POST /api/auth/demo { role: 'customer' | 'worker' } — sign in as a seeded demo account
 async function demoLogin(req, res) {
-  if (!demoLoginEnabled()) return res.status(404).json({ error: 'Demo sign-in is turned off' });
+  if (String(process.env.DEMO_LOGIN).toLowerCase() === 'false') {
+    return res.status(404).json({ error: 'Demo sign-in is turned off.' });
+  }
   const { role } = req.body || {};
-  const phone = DEMO_PHONES()[role];
-  if (!phone) return res.status(400).json({ error: 'Choose a role: customer or worker' });
-  const user = await User.findOne({ phone, role, seeded: true });
-  if (!user) return res.status(503).json({ error: 'The demo accounts are not set up yet. Run npm run seed on the server.' });
-  const token = startSession(res, user);
-  return res.json({ token, isNew: false, user: serializeSelf(user) });
+  if (!['customer', 'worker'].includes(role)) {
+    return res.status(400).json({ error: 'Choose a role: customer or worker.' });
+  }
+  const { email, phone } = demos[role];
+  let user = await User.findOne({ email, role, seeded: true });
+  if (!user) {
+    // Attach the email to an existing seeded account without replacing its bookings or reviews.
+    user = await User.findOneAndUpdate(
+      { phone, role, seeded: true, email: { $exists: false } },
+      { $set: { email } },
+      { new: true }
+    ) || await User.findOne({ email, role, seeded: true });
+  }
+  if (!user) return res.status(503).json({ error: 'The demo accounts are not set up yet.' });
+  return startSession(res, user);
 }
 
 async function me(req, res) {
@@ -140,7 +91,8 @@ function logout(req, res) {
 async function updateMe(req, res) {
   const user = await User.findById(req.user._id);
   if (!user) return res.status(401).json({ error: 'Account not found' });
-  const { name, area } = req.body;
+  const { name, area, phone } = req.body || {};
+  applyContactPhone(user, phone);
   if (typeof name === 'string') user.name = name.trim().slice(0, 60);
   if (typeof area === 'string') user.area = area.slice(0, 60);
   await user.save();
@@ -167,4 +119,4 @@ async function removeAvatar(req, res) {
   return res.json({ user: serializeSelf(user) });
 }
 
-module.exports = { requestOtp, verifyOtp, demoLogin, me, logout, updateMe, setAvatar, removeAvatar };
+module.exports = { signup, login, demoLogin, me, logout, updateMe, setAvatar, removeAvatar };

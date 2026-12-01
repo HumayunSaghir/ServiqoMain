@@ -1,7 +1,5 @@
-'use client';
-
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/navigation';
 import { Bell, BellOff, Briefcase, CalendarCheck, Gavel, MessageCircle, ShieldCheck, Star, Tag } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth, useLang } from './Providers';

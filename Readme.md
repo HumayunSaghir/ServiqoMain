@@ -4,7 +4,15 @@
 
 Serviqo is a voice-first marketplace that connects households in Islamabad and Rawalpindi with skilled trade workers who are nearby and free right now. Most of these workers find jobs by word of mouth and struggle with typed forms and CVs, so everything on the worker side can be done by voice, in Urdu.
 
-**Live demo:** _being redeployed_ · **Try it without signing up:** use the **Try as Customer** or **Try as Worker** buttons on the sign-in page.
+## Two-minute booking walkthrough
+
+1. Open **Log in** in two browser windows with separate sessions, such as a regular and a private window.
+2. In the first window, choose **Try as Customer (Sana Khan)**. The demo opens tomorrow's electrician results. Select **Muhammad Arif** and choose **Chat** to send the request and initial price.
+3. In the second window, choose **Try as Worker (Muhammad Arif)**. Select Sana's request, choose **Counter by voice**, adjust the price with **+**, and select **Send**.
+4. As Sana, select **Agree**, then **Confirm booking**. As Arif, refresh the dashboard and select **Mark job complete** on Sana's booking. If multiple bookings are shown, choose Sana's from **Confirmed bookings**.
+5. Refresh Sana's booking, select five stars, and submit the review. Completing a booking releases the slot for a subsequent walkthrough.
+
+The walkthrough uses synthetic accounts and demo records. On a shared demo, visitors use the same two accounts. Finish or cancel an existing booking if someone started a walkthrough and left its slot occupied.
 
 ![Serviqo home page](docs/screenshots/landing.png)
 
@@ -23,7 +31,7 @@ Serviqo is a voice-first marketplace that connects households in Islamabad and R
 - Every screen can be read aloud, for workers who don't read comfortably
 
 **Trust and safety**
-- Phone sign-in with a WhatsApp code, no passwords
+- Email and password sign-in with one-click seeded demos
 - Workers upload their CNIC and a selfie; an admin approves them before they can be booked, and approved workers get an "ID verified" badge
 - Ratings, badges and an AI summary of reviews on every worker profile
 - Double bookings are impossible: each worker's time slot is locked atomically when a booking is confirmed
@@ -68,10 +76,10 @@ Without a Gemini key the app still works end to end: the browser's speech recogn
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16 (App Router), React, Tailwind CSS 4, lucide-react |
+| Frontend | React, Vite, React Router, Tailwind CSS 4, lucide-react |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB (Atlas) with Mongoose, geospatial indexes |
-| Auth | Phone + WhatsApp one-time code (Baileys), JWT in an httpOnly cookie |
+| Auth | Email and password, JWT in an httpOnly cookie |
 | AI | Google Gemini (speech-to-text, structured extraction, image understanding, embeddings, summaries), browser Web Speech API |
 | Media | Cloudinary for photos, voice notes and ID documents |
 | Hosting | AWS EC2 behind CloudFront (HTTPS), Nginx, auto-deploy on push |
@@ -84,7 +92,7 @@ Without a Gemini key the app still works end to end: the browser's speech recogn
 
 ## Getting Started
 
-**Prerequisites:** Node.js 20+ and a MongoDB database (local or Atlas).
+**Prerequisites:** Node.js 20.19+ or 22.12+ and a MongoDB database (local or Atlas).
 
 ```bash
 # API (http://localhost:5000)
@@ -97,7 +105,6 @@ npm run dev
 # Web app (http://localhost:3000), in a second terminal
 cd frontend
 npm install
-echo "NEXT_PUBLIC_API_BASE=http://localhost:5000/api" > .env.local
 npm run dev
 ```
 
@@ -112,15 +119,14 @@ Then open http://localhost:3000 and use **Try as Customer** or **Try as Worker**
 | `FRONTEND_ORIGIN` | URL of the web app, for CORS |
 | `CLOUDINARY_*` | Cloudinary credentials for uploads (local disk is used if missing) |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Optional; enables the AI features |
-| `WHATSAPP_OTP_ENABLED`, `WHATSAPP_AUTH_DIR` | Send sign-in codes over WhatsApp |
-| `OTP_DEMO_FALLBACK`, `DEMO_OTP` | Use an on-screen demo code while WhatsApp is not connected |
-| `DEMO_LOGIN`, `DEMO_CUSTOMER_PHONE`, `DEMO_WORKER_PHONE` | One-click demo sign-in (on by default; set `DEMO_LOGIN=false` to turn it off) |
-| `ADMIN_PHONES` | Comma-separated numbers that become admins on first sign-in |
+| `DEMO_LOGIN` | One-click demo sign-in (on by default; set `DEMO_LOGIN=false` to turn it off) |
 
 ### Sign-in and demo mode
-- Codes are sent over WhatsApp. On first start the API prints a QR code; scan it from the sending phone (WhatsApp → Linked devices).
-- While WhatsApp is not connected, the demo code `1234` is shown on screen. It works only for the seeded demo accounts and for new sign-ups made in demo mode. **Real accounts and admins always need a real WhatsApp code**, so no one can sign into someone else's number with the demo code.
-- Admins are set with `ADMIN_PHONES` and review worker IDs at `/admin/dashboard`.
+
+- Customers and workers create an account with their email and a password. They can add an optional contact phone in their profile for confirmed bookings. Workers then complete onboarding and identity review.
+- The sign-in page includes one-click demos for Sana Khan and Muhammad Arif. Seed an empty development database to populate the demos. Re-seeding replaces previously seeded records.
+- Existing phone sessions expire at migration. For an existing phone-only account, confirm the account owner's identity and use `npm run account:provision` from `backend/` with `ACCOUNT_ID`, `ACCOUNT_EMAIL`, and `ACCOUNT_PASSWORD` in the environment. The MongoDB user ID keeps the existing role, profile, and booking history. For a new admin, omit `ACCOUNT_ID` and optionally set `ACCOUNT_NAME`.
+- Vite proxies `/api` and `/uploads` to the local API on port 5000. Set `API_PROXY_TARGET` to use a different backend in development. In production, route both paths to Express and everything else to the React web server.
 
 ## Project Structure
 
@@ -130,9 +136,10 @@ backend/
 ├── routes/           API routes (auth, workers, bookings, jobs, reviews, AI, admin)
 ├── controllers/      Request handlers
 ├── models/           Users, bookings, slot locks, messages, jobs, bids, reviews, notifications
-├── services/         Gemini AI, geo search, slot locking, trust scores, WhatsApp, Cloudinary
+├── services/         Gemini AI, geo search, slot locking, trust scores, email credentials, Cloudinary
 └── scripts/seed.js   Demo data
 frontend/
+├── src/main.jsx      React Router and route guards
 ├── src/app/          Pages: home, workers, bookings, messages, jobs, join, worker area, admin
 ├── src/components/   Shared UI, voice recorder, map, chat, demo sign-in
 └── src/lib/          API client and English/Urdu translations
@@ -146,10 +153,21 @@ deploy/               EC2 auto-deploy scripts
 
 ## Limitations and Next Steps
 - Chat and booking status refresh every 8 seconds; WebSockets would make them instant.
-- WhatsApp codes use an unofficial WhatsApp Web client; a production launch would use the WhatsApp Business API or SMS.
 - A real map and road-based travel times would replace the stylised map.
 - Some server-generated messages are English only.
-- There is no automated test suite yet.
+## Automated booking checks
+
+With local MongoDB running on port 27017 and dependencies installed:
+
+```sh
+npm test --prefix backend
+npm run build --prefix frontend
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+Set `SERVIQO_TEST_MONGO_PORT` to test against a different local MongoDB port. The tests use separate temporary databases. The API check races two booking confirmations for the same slot and verifies exactly one wins. The Playwright check exercises both demo accounts through a saved review. GitHub Actions runs both checks, lint, and the production build on pushes and pull requests.
 
 ## Background
 Serviqo started at the **CUI Tech Fest AI Web Forge hackathon** (COMSATS University Islamabad), built for the "Roshan Rozgar" problem statement: a hyper-local marketplace for skilled trade workers. The logo mark and colour palette come from the hackathon brand kit. Claude Code (Anthropic) assisted with the architecture, backend services, frontend pages and documentation; all code was reviewed and tested by the team.

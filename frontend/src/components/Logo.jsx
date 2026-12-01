@@ -1,6 +1,4 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { useLang } from './Providers';
 
 // Brand mark (the figure with the leaf) plus the "Serviqo" wordmark, drawn as one
@@ -28,7 +26,7 @@ export default function Logo({ reversed = false, className = 'h-8 sm:h-12 lg:h-[
     </svg>
   );
   return href ? (
-    <Link href={href} aria-label={tr('Serviqo home')} className="inline-flex shrink-0 items-center">
+    <Link to={href} aria-label={tr('Serviqo home')} className="inline-flex shrink-0 items-center">
       {svg}
     </Link>
   ) : (

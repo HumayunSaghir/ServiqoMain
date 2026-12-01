@@ -11,7 +11,7 @@ const TAGS = {
 };
 
 function computeBadges(worker) {
-  const badges = ['Phone verified'];
+  const badges = [];
   if (worker.verification?.status === 'approved') badges.push('ID verified');
   if (worker.jobsDone > 0) badges.push(`${worker.jobsDone} jobs done`);
   if (worker.rating >= 4.8 && worker.reviewCount >= 10) badges.push('Top rated');

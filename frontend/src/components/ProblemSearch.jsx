@@ -1,7 +1,5 @@
-'use client';
-
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/navigation';
 import { Camera, Check, Keyboard, Mic, Search, X } from 'lucide-react';
 import { api, qs } from '@/lib/api';
 import { saveJob } from '@/lib/job';
@@ -159,7 +157,6 @@ export default function ProblemSearch() {
           )}
           {image && (
             <span className="inline-flex items-center gap-2 rounded-full bg-green-50 py-1 pl-1 pr-2 font-bold text-green-800">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={preview} alt={tr('Your photo')} className="h-9 w-9 rounded-full object-cover" /> {tr('Photo')}
               <button type="button" aria-label={tr('Remove photo')} onClick={() => { setImage(null); setPreview(''); }} className="flex cursor-pointer h-8 w-8 items-center justify-center rounded-full hover:bg-green-100"><X className="h-4 w-4" aria-hidden /></button>
             </span>

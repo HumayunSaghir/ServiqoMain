@@ -1,8 +1,6 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from '@/lib/navigation';
 import { ArrowLeft, Check, ChevronDown, Minus, Mic, Phone, Plus, Send } from 'lucide-react';
 import VoiceNote from '@/components/VoiceNote';
 import StatusTracker from '@/components/StatusTracker';
@@ -215,7 +213,7 @@ function Chat({ base = '/messages' }) {
             const o = isWorker ? b.customer : b.worker;
             return (
               <li key={b.id}>
-                <Link href={`${base}${qs({ b: b.id })}`} aria-current={b.id === bid ? 'true' : undefined} className={cx('flex min-h-[88px] items-center gap-4 rounded-2xl p-4', b.id === bid ? 'bg-green-50' : 'hover:bg-neutral-50')}>
+                <Link to={`${base}${qs({ b: b.id })}`} aria-current={b.id === bid ? 'true' : undefined} className={cx('flex min-h-[88px] items-center gap-4 rounded-2xl p-4', b.id === bid ? 'bg-green-50' : 'hover:bg-neutral-50')}>
                   <Avatar initials={o.initials} src={o.avatarUrl} size={56} />
                   <span className="min-w-0">
                     <span className="block truncate text-lg font-bold">{o.name}</span>
@@ -227,7 +225,7 @@ function Chat({ base = '/messages' }) {
           })}
           {list && !list.length && (
             <li className="rounded-2xl bg-neutral-50 p-5 text-neutral-600">
-              {tr('No conversations yet.')} {isWorker ? tr('Customer requests will appear here.') : <><Link href="/workers" className="font-bold text-green-800 underline">{tr('Find a worker')}</Link> {tr('and tap "Chat" to start.')}</>}
+              {tr('No conversations yet.')} {isWorker ? tr('Customer requests will appear here.') : <><Link to="/workers" className="font-bold text-green-800 underline">{tr('Find a worker')}</Link> {tr('and tap "Chat" to start.')}</>}
             </li>
           )}
           {!list && <li className="h-24 animate-pulse rounded-2xl bg-neutral-75" aria-hidden />}
@@ -239,7 +237,7 @@ function Chat({ base = '/messages' }) {
         {booking ? (
           <>
             <div className="flex items-center gap-3 border-b border-neutral-200 bg-white px-4 py-3 lg:px-6">
-              <Link href={base} aria-label={tr('Back')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-neutral-50 lg:hidden"><ArrowLeft className="h-6 w-6" aria-hidden /></Link>
+              <Link to={base} aria-label={tr('Back')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-neutral-50 lg:hidden"><ArrowLeft className="h-6 w-6" aria-hidden /></Link>
               <Avatar initials={other.initials} src={other.avatarUrl} size={52} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-lg font-bold">{other.name}</p>
@@ -256,7 +254,7 @@ function Chat({ base = '/messages' }) {
             </div>
 
             {statusBar}
-            <details className="border-b border-neutral-200 bg-white 2xl:hidden">
+            <details open={!isWorker && booking.status === 'agreed'} className="border-b border-neutral-200 bg-white 2xl:hidden">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-bold">{tr('Booking summary')} <ChevronDown className="h-5 w-5" aria-hidden /></summary>
               <div className="px-4 pb-4"><Summary booking={booking} isWorker={isWorker} />{actions}</div>
             </details>

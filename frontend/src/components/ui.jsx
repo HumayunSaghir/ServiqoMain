@@ -1,6 +1,4 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Check, Mic, Loader2, ShieldCheck, Sparkles, Star, Volume2 } from 'lucide-react';
 import { speak } from '@/lib/voice';
@@ -22,7 +20,7 @@ const BTN = {
 };
 const BTN_SIZE = { xl: 'h-14 px-6 text-base', lg: 'h-12 px-6 text-base', md: 'h-10 px-5 text-sm', icon: 'h-12 w-12' };
 
-export function Button({ variant = 'primary', size = 'xl', href, icon: Icon, loading, className, children, full, ...rest }) {
+export function Button({ variant = 'primary', size = 'xl', href, icon: Icon, loading, className, children, full, type = 'button', disabled, ...rest }) {
   const cls = cx(
     'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-bold transition-colors disabled:cursor-not-allowed',
     BTN[variant],
@@ -38,13 +36,13 @@ export function Button({ variant = 'primary', size = 'xl', href, icon: Icon, loa
   );
   if (href) {
     return (
-      <Link href={href} className={cls} {...rest}>
+      <Link to={href} className={cls} {...rest}>
         {inner}
       </Link>
     );
   }
   return (
-    <button type="button" className={cls} disabled={loading || rest.disabled} {...rest}>
+    <button {...rest} type={type} className={cls} disabled={loading || disabled}>
       {inner}
     </button>
   );
@@ -113,7 +111,6 @@ export function Avatar({ initials, src, size = 56, dot, muted, className }) {
   return (
     <span className={cx('relative inline-flex shrink-0 items-center justify-center rounded-full bg-green-200 font-bold text-green-800', muted && 'opacity-60', className)} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden>
       {showImg ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={assetUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} className="h-full w-full rounded-full object-cover" />
       ) : initials}
       {dot && <span className="absolute bottom-0 right-0 h-[22%] w-[22%] rounded-full border-2 border-white bg-green-500" />}

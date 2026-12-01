@@ -1,6 +1,4 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import { useLang } from './Providers';
 
@@ -23,7 +21,7 @@ export default function Footer() {
                 <ul className="space-y-2">
                   {c.links.map(([label, href]) => (
                     <li key={label}>
-                      <Link href={href} className="text-green-300 hover:text-white">{tr(label)}</Link>
+                      <Link to={href} className="text-green-300 hover:text-white">{tr(label)}</Link>
                     </li>
                   ))}
                 </ul>
@@ -31,7 +29,7 @@ export default function Footer() {
             ))}
           </div>
           <p className="text-green-300 lg:hidden">
-            <Link href="/workers" className="hover:text-white">{tr('Find a worker')}</Link> · <Link href="/join" className="hover:text-white">{tr('Become a worker')}</Link> · <Link href="/#how" className="hover:text-white">{tr('Help')}</Link>
+            <Link to="/workers" className="hover:text-white">{tr('Find a worker')}</Link> · <Link to="/join" className="hover:text-white">{tr('Become a worker')}</Link> · <Link to="/#how" className="hover:text-white">{tr('Help')}</Link>
           </p>
         </div>
         <p className="t-body-sm mt-8 text-green-300 lg:mt-6">{t('footer.note')}</p>

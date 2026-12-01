@@ -1,5 +1,3 @@
-'use client';
-
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { LANGS, translate, tr } from '@/lib/i18n';
@@ -23,12 +21,6 @@ function safeSet(key, value) {
   } catch {
     /* storage may be blocked */
   }
-}
-
-function setSessionCookie(user) {
-  if (typeof document === 'undefined') return;
-  if (user) document.cookie = `rr_session=${user.role}:${user.id}; path=/; max-age=${7 * 24 * 3600}; samesite=lax`;
-  else document.cookie = 'rr_session=; path=/; max-age=0; samesite=lax';
 }
 
 export default function Providers({ children }) {
@@ -58,7 +50,6 @@ export default function Providers({ children }) {
     try {
       const { user: u } = await api.get('/auth/me');
       setUser(u);
-      setSessionCookie(u);
       try {
         const { bookings } = await api.get('/bookings/mine');
         setAttention(
@@ -69,11 +60,9 @@ export default function Providers({ children }) {
       }
       return u;
     } catch (e) {
-      // Only a real "not logged in" answer ends the session. A network error or a restarting server
-      // must not wipe the session cookie, otherwise the next click bounces to the login page.
+      // Only clear the signed-in user after a 401 response.
       if (e?.status === 401) {
         setUser(null);
-        setSessionCookie(null);
         setAttention(0);
         return null;
       }
@@ -94,13 +83,11 @@ export default function Providers({ children }) {
       /* ignore */
     }
     setUser(null);
-    setSessionCookie(null);
     window.location.href = '/';
   }, []);
 
   const loginDone = useCallback((u) => {
     setUser(u);
-    setSessionCookie(u);
   }, []);
 
   const langValue = useMemo(

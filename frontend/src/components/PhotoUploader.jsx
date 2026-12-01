@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef, useState } from 'react';
 import { Camera, Loader2 } from 'lucide-react';
 import { api, assetUrl } from '@/lib/api';
@@ -44,13 +42,11 @@ export default function PhotoUploader({ photos, onChange, label }) {
         <ul className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {photos.map((p) => (
             <li key={p} className="aspect-square overflow-hidden rounded-xl bg-neutral-75">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img loading="lazy" decoding="async" src={assetUrl(p)} alt={tr('Work photo')} className="h-full w-full object-cover" />
             </li>
           ))}
           {pending.map((p) => (
             <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-neutral-75">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.url} alt="" className="h-full w-full object-cover opacity-50" />
               <span className="absolute inset-0 flex items-center justify-center"><Loader2 className="rr-spin h-7 w-7 text-green-800" aria-label={tr('Uploading…')} /></span>
             </li>

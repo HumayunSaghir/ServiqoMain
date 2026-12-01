@@ -1,6 +1,4 @@
-'use client';
-
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -39,7 +37,7 @@ export default function BookingList({ role, empty }) {
         const href = ['confirmed', 'on_the_way', 'completed'].includes(b.status) && role !== 'worker' ? `/bookings/${b.id}` : `/messages?b=${b.id}`;
         return (
           <li key={b.id}>
-            <Link href={href} className="flex min-h-[88px] items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 hover:border-green-500">
+            <Link to={href} className="flex min-h-[88px] items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 hover:border-green-500">
               <Avatar initials={other.initials} src={other.avatarUrl} size={56} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-lg font-bold">{other.name}</span>

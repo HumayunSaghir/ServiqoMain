@@ -1,7 +1,4 @@
-'use client';
-
-import Link from 'next/link';
-import Image from 'next/image';
+import { Link } from 'react-router-dom';
 import { Home, RefreshCw, Search } from 'lucide-react';
 import { useLang } from './Providers';
 import Header from './Header';
@@ -17,7 +14,7 @@ export default function BrandPage({ code, title, text, onRetry, children }) {
       <main id="main" className="flex flex-1 items-center bg-green-50">
         <div className="container-rr flex flex-col items-center py-16 text-center sm:py-24">
           <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-soft sm:h-36 sm:w-36">
-            <Image src="/brand/logo-mark.png" alt="" width={88} height={88} priority className="h-16 w-16 object-contain sm:h-20 sm:w-20" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <img src="/brand/logo-mark.png" alt="" width={88} height={88} className="h-16 w-16 object-contain sm:h-20 sm:w-20" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           </div>
           <p className="mt-6 text-[4rem] font-bold leading-none text-green-800 sm:text-[6rem]" aria-hidden>{code}</p>
           <h1 className="t-heading-xl mt-3 text-[1.75rem] sm:text-[2.5rem]">{tr(title)}</h1>
