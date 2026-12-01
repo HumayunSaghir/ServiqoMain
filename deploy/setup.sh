@@ -17,7 +17,7 @@ sudo chown -R "$USER":"$USER" "$WEB_ROOT"
 
 # 2. API under PM2 (restarts on crash and on reboot)
 (cd backend && npm ci --omit=dev --no-audit --no-fund)
-pm2 describe serviqo-api >/dev/null 2>&1 || pm2 start backend/server.js --name serviqo-api --cwd "$APP_DIR/backend"
+pm2 describe serviqo-api >/dev/null 2>&1 || pm2 start "$APP_DIR/backend/server.js" --name serviqo-api --cwd "$APP_DIR/backend"
 pm2 save
 
 # 3. Nginx: serves the built site and forwards /api and /uploads to the API
