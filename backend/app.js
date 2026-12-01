@@ -7,7 +7,9 @@ require('dotenv').config();
 const routes = require('./routes');
 
 const app = express();
-app.set('trust proxy', 2); // CloudFront -> nginx -> app: use the real client IP for rate limiting
+// Number of proxies in front of the API, so rate limits see the real client IP.
+// EC2: CloudFront -> nginx -> app = 2. A container reached directly: TRUST_PROXY=0.
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 2));
 
 // Allow the dev frontend from localhost or a LAN address (phone testing).
 const LOCAL_ORIGIN = new RegExp('^https?:\\/\\/(localhost|127\\.0\\.0\\.1|192\\.168\\.[0-9.]+|10\\.[0-9.]+):[0-9]+$');
@@ -27,6 +29,17 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.get('/api/health', (req, res) => res.json({ ok: true, name: 'Serviqo API' }));
 app.use('/api', routes);
+
+// Docker image: the API also serves the built website (STATIC_DIR). On EC2, nginx serves it instead.
+if (process.env.STATIC_DIR) {
+  const site = path.resolve(process.env.STATIC_DIR);
+  app.use('/assets', express.static(path.join(site, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(site, { index: false }));
+  app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(site, 'index.html'));
+  });
+}
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 // eslint-disable-next-line no-unused-vars

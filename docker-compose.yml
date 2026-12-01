@@ -1,0 +1,39 @@
+# Run Serviqo with its own MongoDB:
+#   docker compose up -d
+#   docker compose exec app npm run seed     # demo workers, customers and reviews
+#   open http://localhost:5000 and choose "Try as Customer" or "Try as Worker"
+#
+# Optional settings (Gemini AI, Cloudinary uploads) are read from backend/.env if it exists;
+# the values below always win, so the container uses its own database.
+services:
+  app:
+    image: ${DOCKERHUB_USER:-humayunsaghir}/serviqo:latest
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/serviqo
+      PORT: "5000"
+      NODE_ENV: production
+      COOKIE_SECURE: "false"     # plain http://localhost; use "true" behind HTTPS
+      TRUST_PROXY: "0"
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret}
+      FRONTEND_ORIGIN: http://localhost:5000
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  mongo-data:

@@ -112,6 +112,17 @@ npm run dev
 
 Then open http://localhost:3000 and use **Try as Customer** or **Try as Worker** on the sign-in page.
 
+### Run with Docker
+
+The image is on Docker Hub: [humayunsaghir/serviqo](https://hub.docker.com/r/humayunsaghir/serviqo) (Intel/AMD and ARM). It contains the API and the built website.
+
+```bash
+docker compose up -d                     # Serviqo + its own MongoDB
+docker compose exec app npm run seed     # demo workers, customers and reviews
+```
+
+Then open http://localhost:5000 and choose **Try as Customer** or **Try as Worker**. Gemini and Cloudinary keys are read from `backend/.env` if it exists; set `JWT_SECRET` for anything beyond local testing.
+
 ### Environment variables (`backend/.env`)
 
 | Variable | Description |

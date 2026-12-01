@@ -9,7 +9,8 @@ function startSession(res, user) {
   res.cookie('rr_token', signToken(user), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    // HTTPS-only in production; COOKIE_SECURE=false allows plain http://localhost (e.g. Docker)
+    secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production',
     maxAge: 7 * 24 * 3600 * 1000,
   });
   return res.json({ user: serializeSelf(user) });
