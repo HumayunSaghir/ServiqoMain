@@ -6,7 +6,8 @@ on:
 
 jobs:
   booking:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     services:
       mongo:
         image: mongo:8.0
@@ -31,9 +32,9 @@ jobs:
       - run: npm test --prefix backend
       - run: npm run lint --prefix frontend
       - run: npm run build --prefix frontend
-      - run: npx playwright install --with-deps chromium
-        working-directory: frontend
       - run: npm run test:e2e --prefix frontend
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
